@@ -1,1 +1,1 @@
-target_sources(${PROJECT_NAME} PRIVATE ListeChainee.cpp)
+# ListeChainee est un modèle : les définitions sont dans ListeChainee.hpp.

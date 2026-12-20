@@ -15,7 +15,7 @@
  */
 
 /**
- * @struct Cepage
+ * @class Cepage
  * @brief Un cépage du catalogue.
  *
  * Les parents sont des noms, pas des pointeurs : la généalogie est
@@ -23,18 +23,71 @@
  * recherche. Mélanger les deux m'aurait donné un fils gauche qui
  * signifie tantôt « plus petit » tantôt « parent ».
  */
-struct Cepage {
-    std::string nom;          /**< Nom du cépage. */
-    std::string couleur;      /**< Couleur, blanc ou rouge dans l'exemple. */
-    std::string parentGauche; /**< Premier parent, vide pour un ancêtre. */
-    std::string parentDroit;  /**< Second parent, vide pour un ancêtre. */
-    std::string note;         /**< Note libre, souvent la source de la parenté. */
+class Cepage {
+  public:
+    /** @brief Fiche vide, remplie ensuite par les définisseurs. */
+    Cepage() = default;
+
+    /**
+     * @brief Construit une fiche complète.
+     * @param nom Nom du cépage.
+     * @param couleur Couleur, blanc ou rouge dans l'exemple.
+     * @param parentGauche Premier parent, vide pour un ancêtre.
+     * @param parentDroit Second parent, vide pour un ancêtre.
+     * @param note Note libre.
+     */
+    Cepage(std::string nom, std::string couleur, std::string parentGauche, std::string parentDroit,
+        std::string note);
+
+    /** @brief Nom du cépage. */
+    [[nodiscard]] auto nom() const -> const std::string &;
+    /** @brief Couleur, blanc ou rouge dans l'exemple. */
+    [[nodiscard]] auto couleur() const -> const std::string &;
+    /** @brief Premier parent, vide pour un ancêtre. */
+    [[nodiscard]] auto parentGauche() const -> const std::string &;
+    /** @brief Second parent, vide pour un ancêtre. */
+    [[nodiscard]] auto parentDroit() const -> const std::string &;
+    /** @brief Note libre, souvent la source de la parenté. */
+    [[nodiscard]] auto note() const -> const std::string &;
+
+    /**
+     * @brief Remplace le nom.
+     * @param nom Nouveau nom.
+     */
+    void definirNom(std::string nom);
+    /**
+     * @brief Remplace la couleur.
+     * @param couleur Nouvelle couleur.
+     */
+    void definirCouleur(std::string couleur);
+    /**
+     * @brief Remplace le premier parent.
+     * @param parentGauche Nouveau parent gauche.
+     */
+    void definirParentGauche(std::string parentGauche);
+    /**
+     * @brief Remplace le second parent.
+     * @param parentDroit Nouveau parent droit.
+     */
+    void definirParentDroit(std::string parentDroit);
+    /**
+     * @brief Remplace la note.
+     * @param note Nouvelle note.
+     */
+    void definirNote(std::string note);
 
     /**
      * @brief Indique si les deux parents sont renseignés.
      * @return Vrai si parentGauche et parentDroit ne sont pas vides.
      */
     [[nodiscard]] auto aParents() const -> bool;
+
+  private:
+    std::string _nom;          /**< Nom du cépage. */
+    std::string _couleur;      /**< Couleur, blanc ou rouge dans l'exemple. */
+    std::string _parentGauche; /**< Premier parent, vide pour un ancêtre. */
+    std::string _parentDroit;  /**< Second parent, vide pour un ancêtre. */
+    std::string _note;         /**< Note libre, souvent la source de la parenté. */
 };
 
 /**

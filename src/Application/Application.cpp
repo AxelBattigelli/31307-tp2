@@ -180,13 +180,7 @@ namespace
      */
     auto depuisFiche(const Fiche &fiche) -> Cepage
     {
-        Cepage cepage;
-        cepage.nom = fiche.nom;
-        cepage.couleur = fiche.couleur;
-        cepage.parentGauche = fiche.parentGauche;
-        cepage.parentDroit = fiche.parentDroit;
-        cepage.note = fiche.note;
-        return cepage;
+        return {fiche.nom, fiche.couleur, fiche.parentGauche, fiche.parentDroit, fiche.note};
     }
 
     /**
@@ -205,7 +199,7 @@ namespace
             _catalogue.suivre(&_journal);
             _catalogue.definirAvant(cepageAvant);
             _catalogue.definirLibelle(
-                [](const Cepage &cepage) -> std::string { return cepage.nom; });
+                [](const Cepage &cepage) -> std::string { return cepage.nom(); });
             _cave.suivre(&_journal);
             _genealogie.suivre(&_journal);
         }
@@ -401,9 +395,9 @@ namespace
             }
             int numero = 1;
             auto const ecrire = [&](const Cepage &cepage) -> void {
-                std::cout << numero << ". " << cepage.nom;
+                std::cout << numero << ". " << cepage.nom();
                 if (cepage.aParents()) {
-                    std::cout << "  (" << cepage.parentGauche << " × " << cepage.parentDroit
+                    std::cout << "  (" << cepage.parentGauche() << " × " << cepage.parentDroit()
                               << ")";
                 } else {
                     std::cout << "  (ancêtre)";
@@ -441,56 +435,66 @@ namespace
          */
         static void decrireCepage(const Cepage &cepage)
         {
-            std::cout << cepage.nom << " (" << cepage.couleur << ")\n";
+            std::cout << cepage.nom() << " (" << cepage.couleur() << ")\n";
             if (cepage.aParents()) {
-                std::cout << "  parents  " << cepage.parentGauche << " × " << cepage.parentDroit
-                          << "\n";
+                std::cout << "  parents  " << cepage.parentGauche() << " × "
+                          << cepage.parentDroit() << "\n";
             } else {
                 std::cout << "  parents  aucun (ancêtre, ou croisement non retenu)\n";
             }
-            std::cout << "  note     " << cepage.note << "\n";
+            std::cout << "  note     " << cepage.note() << "\n";
         }
 
         /** @brief Saisit un cépage et l'insère dans le catalogue. */
         void ajouterCepage()
         {
             Cepage cepage;
-            if (!lireObligatoire("Nom : ", cepage.nom)) {
+            std::string nom;
+            if (!lireObligatoire("Nom : ", nom)) {
                 return;
             }
-            if (_catalogue.chercher(sondeCepage(cepage.nom)) != nullptr) {
+            cepage.definirNom(nom);
+            if (_catalogue.chercher(sondeCepage(cepage.nom())) != nullptr) {
                 std::cout << "Ce cépage est déjà au catalogue.\n";
                 return;
             }
-            if (!lireLigne("Couleur (blanc, rouge, rosé) : ", cepage.couleur)) {
+            std::string couleur;
+            if (!lireLigne("Couleur (blanc, rouge, rosé) : ", couleur)) {
                 return;
             }
-            if (cepage.couleur.empty()) {
-                cepage.couleur = "non précisée";
+            if (couleur.empty()) {
+                couleur = "non précisée";
             }
-            if (!lireLigne("Parent gauche (vide si ancêtre) : ", cepage.parentGauche)) {
+            cepage.definirCouleur(couleur);
+            std::string parentGauche;
+            if (!lireLigne("Parent gauche (vide si ancêtre) : ", parentGauche)) {
                 return;
             }
-            if (!lireLigne("Parent droit (vide si ancêtre) : ", cepage.parentDroit)) {
+            std::string parentDroit;
+            if (!lireLigne("Parent droit (vide si ancêtre) : ", parentDroit)) {
                 return;
             }
-            if (cepage.parentGauche.empty() != cepage.parentDroit.empty()) {
+            cepage.definirParentGauche(parentGauche);
+            cepage.definirParentDroit(parentDroit);
+            if (cepage.parentGauche().empty() != cepage.parentDroit().empty()) {
                 std::cout << "Un croisement a deux parents, un ancêtre n'en a aucun. Rien n'a été "
                              "ajouté.\n";
                 return;
             }
             if ((cepage.aParents())
-                && (_catalogue.chercher(sondeCepage(cepage.parentGauche)) == nullptr
-                    || _catalogue.chercher(sondeCepage(cepage.parentDroit)) == nullptr)) {
+                && (_catalogue.chercher(sondeCepage(cepage.parentGauche())) == nullptr
+                    || _catalogue.chercher(sondeCepage(cepage.parentDroit())) == nullptr)) {
                 std::cout << "Les deux parents doivent déjà être au catalogue, sinon la "
                              "généalogie casse.\n";
                 return;
             }
 
-            if (!lireLigne("Note (facultative) : ", cepage.note)) {
+            std::string note;
+            if (!lireLigne("Note (facultative) : ", note)) {
                 return;
             }
-            _journal.operation("Insertion dans le catalogue : " + cepage.nom);
+            cepage.definirNote(note);
+            _journal.operation("Insertion dans le catalogue : " + cepage.nom());
             if (_catalogue.inserer(std::move(cepage))) {
                 if (_journal.actif()) {
                     std::cout << "\n";
@@ -580,13 +584,13 @@ namespace
                 return;
             }
             if (!cepage->aParents() || reste == 0) {
-                _journal.pas("« " + cepage->nom + " » est une feuille.");
+                _journal.pas("« " + cepage->nom() + " » est une feuille.");
                 return;
             }
-            _journal.pas("« " + cepage->nom + " » reçoit deux fils : G " + cepage->parentGauche
-                + ", D " + cepage->parentDroit + ".");
-            noeud.gauche = ArbreBinaire<std::string>::creer(cepage->parentGauche);
-            noeud.droite = ArbreBinaire<std::string>::creer(cepage->parentDroit);
+            _journal.pas("« " + cepage->nom() + " » reçoit deux fils : G " + cepage->parentGauche()
+                + ", D " + cepage->parentDroit() + ".");
+            noeud.gauche = ArbreBinaire<std::string>::creer(cepage->parentGauche());
+            noeud.droite = ArbreBinaire<std::string>::creer(cepage->parentDroit());
             completer(*noeud.gauche, reste - 1);
             completer(*noeud.droite, reste - 1);
         }
@@ -951,20 +955,20 @@ namespace
             check(essai._cave.taille() == 4, "4 bouteilles dans l'exemple");
 
             const Cepage *chardonnay = essai._catalogue.chercher(sondeCepage("chardonnay"));
-            check(chardonnay != nullptr && chardonnay->parentGauche == "Pinot noir"
-                    && chardonnay->parentDroit == "Gouais blanc",
+            check(chardonnay != nullptr && chardonnay->parentGauche() == "Pinot noir"
+                    && chardonnay->parentDroit() == "Gouais blanc",
                 "parents du Chardonnay");
 
             const Cepage *muller = essai._catalogue.chercher(sondeCepage("Muller-Thurgau"));
-            check(muller != nullptr && muller->nom == "Müller-Thurgau", "recherche sans tréma");
+            check(muller != nullptr && muller->nom() == "Müller-Thurgau", "recherche sans tréma");
 
             std::string precedent;
             bool trie = true;
             essai._catalogue.parcoursInfixe([&](const Cepage &cepage) -> void {
-                if (!precedent.empty() && clefDe(cepage.nom) < clefDe(precedent)) {
+                if (!precedent.empty() && clefDe(cepage.nom()) < clefDe(precedent)) {
                     trie = false;
                 }
-                precedent = cepage.nom;
+                precedent = cepage.nom();
             });
             check(trie, "infixe trié par la clé sans accent");
 
