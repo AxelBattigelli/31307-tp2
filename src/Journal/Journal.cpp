@@ -17,44 +17,44 @@
 
 void JournalPasAPas::definirActif(bool actif)
 {
-    actif_ = actif;
+    _actif = actif;
 }
 
 auto JournalPasAPas::actif() const -> bool
 {
-    return actif_;
+    return _actif;
 }
 
 void JournalPasAPas::basculer()
 {
-    actif_ = !actif_;
+    _actif = !_actif;
 }
 
 void JournalPasAPas::operation(const std::string &titre)
 {
-    if (!actif_) {
+    if (!_actif) {
         return;
     }
-    etape_ = 0;
+    _etape = 0;
     std::cout << "\n· " << titre << "\n";
 }
 
 void JournalPasAPas::pas(const std::string &message)
 {
-    if (!actif_) {
+    if (!_actif) {
         return;
     }
-    ++etape_;
-    std::cout << "  pas " << etape_ << ". " << message << "\n";
+    ++_etape;
+    std::cout << "  pas " << _etape << ". " << message << "\n";
 }
 
 SilenceJournal::SilenceJournal(JournalPasAPas &journal)
-    : journal_(journal), etaitActif_(journal.actif())
+    : _journal(journal), _etaitActif(journal.actif())
 {
-    journal_.definirActif(false);
+    _journal.definirActif(false);
 }
 
 SilenceJournal::~SilenceJournal()
 {
-    journal_.definirActif(etaitActif_);
+    _journal.definirActif(_etaitActif);
 }

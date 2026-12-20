@@ -202,12 +202,12 @@ namespace
         /** @brief Branche le journal sur les trois structures. */
         Domaine()
         {
-            catalogue_.suivre(&journal_);
-            catalogue_.definirAvant(cepageAvant);
-            catalogue_.definirLibelle(
+            _catalogue.suivre(&_journal);
+            _catalogue.definirAvant(cepageAvant);
+            _catalogue.definirLibelle(
                 [](const Cepage &cepage) -> std::string { return cepage.nom; });
-            cave_.suivre(&journal_);
-            genealogie_.suivre(&journal_);
+            _cave.suivre(&_journal);
+            _genealogie.suivre(&_journal);
         }
 
         /**
@@ -218,25 +218,25 @@ namespace
          */
         void chargerExemple()
         {
-            SilenceJournal const silence(journal_);
-            catalogue_.effacer();
-            cave_.vider();
-            genealogie_.effacer();
-            prochainCode_ = 1;
+            SilenceJournal const silence(_journal);
+            _catalogue.effacer();
+            _cave.vider();
+            _genealogie.effacer();
+            _prochainCode = 1;
 
             for (const Fiche &fiche : FICHES) {
-                catalogue_.inserer(depuisFiche(fiche));
+                _catalogue.inserer(depuisFiche(fiche));
             }
 
             // L'ordre de la liste est l'ordre des verres, pas l'ordre d'achat.
-            cave_.ajouterFin(
+            _cave.ajouterFin(
                 std::make_shared<VinEffervescent>("Blanc de blancs", codeSuivant(), 64.0, 12.5,
                     750, 2018, 12, "Chardonnay", "Champagne", "blanc", 6.0, "traditionnelle"));
-            cave_.ajouterFin(std::make_shared<Vin>("Chablis Grand Cru Les Clos", codeSuivant(),
+            _cave.ajouterFin(std::make_shared<Vin>("Chablis Grand Cru Les Clos", codeSuivant(),
                 86.0, 13.0, 750, 2022, 15, "Chardonnay", "Chablis Grand Cru", "blanc"));
-            cave_.ajouterFin(std::make_shared<Vin>("Pomerol", codeSuivant(), 72.0, 14.0, 750, 2019,
+            _cave.ajouterFin(std::make_shared<Vin>("Pomerol", codeSuivant(), 72.0, 14.0, 750, 2019,
                 20, "Merlot", "Pomerol", "rouge"));
-            cave_.ajouterFin(std::make_shared<VinMoelleux>("Coteaux du Layon", codeSuivant(), 44.0,
+            _cave.ajouterFin(std::make_shared<VinMoelleux>("Coteaux du Layon", codeSuivant(), 44.0,
                 12.0, 750, 1990, 30, "Chenin blanc", "Coteaux du Layon", "blanc", 92));
         }
 
@@ -244,8 +244,8 @@ namespace
         void annoncer() const
         {
             bandeau("Domaine des Deux Ceps");
-            std::cout << "Cave et généalogie des cépages. Exemple chargé : " << catalogue_.taille()
-                      << " cépages, " << cave_.taille() << " bouteilles.\n";
+            std::cout << "Cave et généalogie des cépages. Exemple chargé : " << _catalogue.taille()
+                      << " cépages, " << _cave.taille() << " bouteilles.\n";
             std::cout << "Le journal pas à pas est fermé. Le choix 5 l'ouvre avant une insertion\n"
                          "ou une suppression, pour voir les liens bouger un par un.\n";
         }
@@ -276,9 +276,9 @@ namespace
                         deguster();
                         break;
                     case 5:
-                        journal_.basculer();
+                        _journal.basculer();
                         std::cout << "Journal pas à pas : "
-                                  << (journal_.actif() ? "ouvert" : "fermé") << ".\n";
+                                  << (_journal.actif() ? "ouvert" : "fermé") << ".\n";
                         break;
                     case 6:
                         if (confirmerRechargement()) {
@@ -319,7 +319,7 @@ namespace
             std::cout << "\n";
             separateur();
             std::cout << "Domaine des Deux Ceps\n";
-            std::cout << "Journal pas à pas : " << (journal_.actif() ? "ouvert" : "fermé") << "\n";
+            std::cout << "Journal pas à pas : " << (_journal.actif() ? "ouvert" : "fermé") << "\n";
             separateur();
             std::cout << "1  Catalogue (arbre binaire de recherche)\n";
             std::cout << "2  Généalogie (arbre binaire)\n";
@@ -334,8 +334,8 @@ namespace
         void menuCatalogue()
         {
             for (;;) {
-                std::cout << "\nCatalogue : " << catalogue_.taille() << " cépages, hauteur "
-                          << catalogue_.hauteur() << "\n";
+                std::cout << "\nCatalogue : " << _catalogue.taille() << " cépages, hauteur "
+                          << _catalogue.hauteur() << "\n";
                 std::cout << "1  Forme de l'arbre\n";
                 std::cout << "2  Liens entre les nœuds\n";
                 std::cout << "3  Parcours infixe (ordre des noms)\n";
@@ -352,11 +352,11 @@ namespace
                 switch (choix) {
                     case 1:
                         std::cout << "\n";
-                        catalogue_.afficher(std::cout);
+                        _catalogue.afficher(std::cout);
                         break;
                     case 2:
                         std::cout << "\n";
-                        catalogue_.afficherLiens(std::cout);
+                        _catalogue.afficherLiens(std::cout);
                         break;
                     case 3:
                         afficherParcours("infixe", 3);
@@ -412,11 +412,11 @@ namespace
                 ++numero;
             };
             if (lequel == 3) {
-                catalogue_.parcoursInfixe(ecrire);
+                _catalogue.parcoursInfixe(ecrire);
             } else if (lequel == 4) {
-                catalogue_.parcoursPrefixe(ecrire);
+                _catalogue.parcoursPrefixe(ecrire);
             } else {
-                catalogue_.parcoursPostfixe(ecrire);
+                _catalogue.parcoursPostfixe(ecrire);
             }
         }
 
@@ -427,7 +427,7 @@ namespace
             if (!lireObligatoire("Nom du cépage : ", nom)) {
                 return;
             }
-            const Cepage *cepage = catalogue_.chercher(sondeCepage(nom));
+            const Cepage *cepage = _catalogue.chercher(sondeCepage(nom));
             if (cepage == nullptr) {
                 std::cout << "« " << nom << " » n'est pas dans le catalogue.\n";
                 return;
@@ -458,7 +458,7 @@ namespace
             if (!lireObligatoire("Nom : ", cepage.nom)) {
                 return;
             }
-            if (catalogue_.chercher(sondeCepage(cepage.nom)) != nullptr) {
+            if (_catalogue.chercher(sondeCepage(cepage.nom)) != nullptr) {
                 std::cout << "Ce cépage est déjà au catalogue.\n";
                 return;
             }
@@ -480,8 +480,8 @@ namespace
                 return;
             }
             if ((cepage.aParents())
-                && (catalogue_.chercher(sondeCepage(cepage.parentGauche)) == nullptr
-                    || catalogue_.chercher(sondeCepage(cepage.parentDroit)) == nullptr)) {
+                && (_catalogue.chercher(sondeCepage(cepage.parentGauche)) == nullptr
+                    || _catalogue.chercher(sondeCepage(cepage.parentDroit)) == nullptr)) {
                 std::cout << "Les deux parents doivent déjà être au catalogue, sinon la "
                              "généalogie casse.\n";
                 return;
@@ -490,9 +490,9 @@ namespace
             if (!lireLigne("Note (facultative) : ", cepage.note)) {
                 return;
             }
-            journal_.operation("Insertion dans le catalogue : " + cepage.nom);
-            if (catalogue_.inserer(std::move(cepage))) {
-                if (journal_.actif()) {
+            _journal.operation("Insertion dans le catalogue : " + cepage.nom);
+            if (_catalogue.inserer(std::move(cepage))) {
+                if (_journal.actif()) {
                     std::cout << "\n";
                 }
                 std::cout << "Cépage ajouté.\n";
@@ -506,12 +506,12 @@ namespace
             if (!lireObligatoire("Nom à retirer : ", nom)) {
                 return;
             }
-            journal_.operation("Suppression dans le catalogue : " + nom);
-            if (!catalogue_.retirer(sondeCepage(nom))) {
+            _journal.operation("Suppression dans le catalogue : " + nom);
+            if (!_catalogue.retirer(sondeCepage(nom))) {
                 std::cout << "« " << nom << " » n'est pas dans le catalogue.\n";
                 return;
             }
-            if (journal_.actif()) {
+            if (_journal.actif()) {
                 std::cout << "\n";
             }
             std::cout << "Cépage retiré. Les bouteilles déjà en cave gardent le nom écrit sur "
@@ -547,11 +547,11 @@ namespace
                 if (!lireObligatoire("Cépage : ", nom)) {
                     return;
                 }
-                if (catalogue_.chercher(sondeCepage(nom)) == nullptr) {
+                if (_catalogue.chercher(sondeCepage(nom)) == nullptr) {
                     std::cout << "« " << nom << " » n'est pas dans le catalogue.\n";
                     continue;
                 }
-                journal_.operation("Construction de la généalogie : " + nom);
+                _journal.operation("Construction de la généalogie : " + nom);
                 construireGenealogie(nom);
                 afficherGenealogie();
             }
@@ -563,8 +563,8 @@ namespace
          */
         void construireGenealogie(const std::string &nom)
         {
-            genealogie_.definirRacine(ArbreBinaire<std::string>::creer(nom));
-            completer(*genealogie_.racine(), 6);
+            _genealogie.definirRacine(ArbreBinaire<std::string>::creer(nom));
+            completer(*_genealogie.racine(), 6);
         }
 
         /**
@@ -574,16 +574,16 @@ namespace
          */
         void completer(ArbreBinaire<std::string>::Noeud &noeud, int reste)
         {
-            const Cepage *cepage = catalogue_.chercher(sondeCepage(noeud.valeur));
+            const Cepage *cepage = _catalogue.chercher(sondeCepage(noeud.valeur));
             if (cepage == nullptr) {
-                journal_.pas("« " + noeud.valeur + " » n'a pas de fiche : feuille.");
+                _journal.pas("« " + noeud.valeur + " » n'a pas de fiche : feuille.");
                 return;
             }
             if (!cepage->aParents() || reste == 0) {
-                journal_.pas("« " + cepage->nom + " » est une feuille.");
+                _journal.pas("« " + cepage->nom + " » est une feuille.");
                 return;
             }
-            journal_.pas("« " + cepage->nom + " » reçoit deux fils : G " + cepage->parentGauche
+            _journal.pas("« " + cepage->nom + " » reçoit deux fils : G " + cepage->parentGauche
                 + ", D " + cepage->parentDroit + ".");
             noeud.gauche = ArbreBinaire<std::string>::creer(cepage->parentGauche);
             noeud.droite = ArbreBinaire<std::string>::creer(cepage->parentDroit);
@@ -595,12 +595,12 @@ namespace
         void afficherGenealogie() const
         {
             std::cout << "\nForme\n";
-            genealogie_.afficher(
+            _genealogie.afficher(
                 std::cout, [](const std::string &nom) -> std::string { return nom; });
-            if (genealogie_.vide()) {
+            if (_genealogie.vide()) {
                 return;
             }
-            std::cout << "Taille " << genealogie_.taille() << ", hauteur " << genealogie_.hauteur()
+            std::cout << "Taille " << _genealogie.taille() << ", hauteur " << _genealogie.hauteur()
                       << ".\n";
             ecrireParcoursGene("préfixe (le cépage, puis ses parents)", true, false, false);
             ecrireParcoursGene("infixe", false, true, false);
@@ -626,11 +626,11 @@ namespace
                 std::cout << nom;
             };
             if (pre) {
-                genealogie_.parcoursPrefixe(ecrire);
+                _genealogie.parcoursPrefixe(ecrire);
             } else if (infixe) {
-                genealogie_.parcoursInfixe(ecrire);
+                _genealogie.parcoursInfixe(ecrire);
             } else if (post) {
-                genealogie_.parcoursPostfixe(ecrire);
+                _genealogie.parcoursPostfixe(ecrire);
             }
             std::cout << "\n";
         }
@@ -639,7 +639,7 @@ namespace
         void menuCave()
         {
             for (;;) {
-                std::cout << "\nCave : " << cave_.taille() << " bouteille(s), ordre de service\n";
+                std::cout << "\nCave : " << _cave.taille() << " bouteille(s), ordre de service\n";
                 std::cout << "1  Afficher la chaîne\n";
                 std::cout << "2  Ajouter une bouteille\n";
                 std::cout << "3  Retirer une bouteille\n";
@@ -674,12 +674,12 @@ namespace
         /** @brief Affiche chaque chaînon, son suivant, et l'adresse de la bouteille. */
         void afficherCave() const
         {
-            if (cave_.vide()) {
+            if (_cave.vide()) {
                 std::cout << "La cave est vide.\n";
                 return;
             }
             std::cout << "\n";
-            cave_.pourChaque([](std::size_t index, const std::shared_ptr<Produit> &vin,
+            _cave.pourChaque([](std::size_t index, const std::shared_ptr<Produit> &vin,
                                  const void *noeud, const void *suivant) -> void {
                 std::cout << index << "  " << vin->nom() << "  [" << vin->nomClasse() << "]\n";
                 std::cout << "    chaînon " << noeud << "  suivant -> ";
@@ -728,7 +728,7 @@ namespace
                 || !lireEntierBorne("Garde (années) : ", 0, 100, garde)) {
                 return;
             }
-            if (catalogue_.chercher(sondeCepage(cepage)) == nullptr) {
+            if (_catalogue.chercher(sondeCepage(cepage)) == nullptr) {
                 std::cout
                     << "Ce cépage n'est pas au catalogue. La bouteille peut quand même entrer.\n";
             }
@@ -755,13 +755,13 @@ namespace
                     annee, garde, cepage, appellation, robe, sucre);
             }
 
-            int index = static_cast<int>(cave_.taille());
+            int index = static_cast<int>(_cave.taille());
             if (!lireIndexOuFin("Index d'insertion (vide = fin, 0 = tête) : ", index)) {
                 return;
             }
-            journal_.operation("Insertion dans la cave : " + bouteille->nom());
-            if (cave_.inserer(static_cast<std::size_t>(index), std::move(bouteille))) {
-                if (journal_.actif()) {
+            _journal.operation("Insertion dans la cave : " + bouteille->nom());
+            if (_cave.inserer(static_cast<std::size_t>(index), std::move(bouteille))) {
+                if (_journal.actif()) {
                     std::cout << "\n";
                 }
                 std::cout << "Bouteille ajoutée à l'index " << index << ".\n";
@@ -771,18 +771,18 @@ namespace
         /** @brief Retire la bouteille à l'index choisi. */
         void retirerBouteille()
         {
-            if (cave_.vide()) {
+            if (_cave.vide()) {
                 std::cout << "La cave est vide.\n";
                 return;
             }
             afficherCave();
             int index = 0;
             if (!lireEntierBorne(
-                    "Index à retirer : ", 0, static_cast<int>(cave_.taille()) - 1, index)) {
+                    "Index à retirer : ", 0, static_cast<int>(_cave.taille()) - 1, index)) {
                 return;
             }
-            journal_.operation("Retrait dans la cave, index " + std::to_string(index));
-            auto retire = cave_.retirer(static_cast<std::size_t>(index));
+            _journal.operation("Retrait dans la cave, index " + std::to_string(index));
+            auto retire = _cave.retirer(static_cast<std::size_t>(index));
             if (retire) {
                 std::cout << "Bouteille retirée : " << (*retire)->nom() << ".\n";
             }
@@ -796,17 +796,17 @@ namespace
          */
         void montrerConcepts()
         {
-            if (cave_.vide()) {
+            if (_cave.vide()) {
                 std::cout << "La cave est vide.\n";
                 return;
             }
             afficherCave();
             int index = 0;
             if (!lireEntierBorne(
-                    "Index de la bouteille : ", 0, static_cast<int>(cave_.taille()) - 1, index)) {
+                    "Index de la bouteille : ", 0, static_cast<int>(_cave.taille()) - 1, index)) {
                 return;
             }
-            const std::shared_ptr<Produit> &tenu = *cave_.en(static_cast<std::size_t>(index));
+            const std::shared_ptr<Produit> &tenu = *_cave.en(static_cast<std::size_t>(index));
             const Produit &produit = *tenu;
             std::cout << "\nAppel par une référence Produit& : la classe réelle répond.\n";
             std::cout << "Classe   " << produit.nomClasse() << "\n";
@@ -840,16 +840,16 @@ namespace
          */
         void deguster()
         {
-            if (cave_.vide()) {
+            if (_cave.vide()) {
                 std::cout << "Rien à servir.\n";
                 return;
             }
             std::cout << "\nLes verres sont servis dans l'ordre de la liste.\n";
             std::cout << "Chaque fiche passe par un weak_ptr : le curseur de dégustation\n";
             std::cout << "ne garde pas la bouteille en vie si elle quitte la cave.\n";
-            const int total = static_cast<int>(cave_.taille());
+            const int total = static_cast<int>(_cave.taille());
             for (int i = 0; i < total; ++i) {
-                const std::shared_ptr<Produit> *tenu = cave_.en(static_cast<std::size_t>(i));
+                const std::shared_ptr<Produit> *tenu = _cave.en(static_cast<std::size_t>(i));
                 if (tenu == nullptr) {
                     break;
                 }
@@ -901,7 +901,7 @@ namespace
          */
         auto confirmerRechargement() -> bool
         {
-            if (catalogue_.vide() && cave_.vide()) {
+            if (_catalogue.vide() && _cave.vide()) {
                 return true;
             }
             std::string reponse;
@@ -919,11 +919,11 @@ namespace
         auto codeSuivant() -> std::string
         {
             std::string code = "DC-";
-            if (prochainCode_ < 10) {
+            if (_prochainCode < 10) {
                 code += '0';
             }
-            code += std::to_string(prochainCode_);
-            ++prochainCode_;
+            code += std::to_string(_prochainCode);
+            ++_prochainCode;
             return code;
         }
 
@@ -944,23 +944,23 @@ namespace
             // verifier() est const, le chargement de démo se fait sur une copie locale.
             Domaine essai;
             {
-                SilenceJournal const silence(essai.journal_);
+                SilenceJournal const silence(essai._journal);
                 essai.chargerExemple();
             }
-            check(essai.catalogue_.taille() == 15, "15 cépages dans l'exemple");
-            check(essai.cave_.taille() == 4, "4 bouteilles dans l'exemple");
+            check(essai._catalogue.taille() == 15, "15 cépages dans l'exemple");
+            check(essai._cave.taille() == 4, "4 bouteilles dans l'exemple");
 
-            const Cepage *chardonnay = essai.catalogue_.chercher(sondeCepage("chardonnay"));
+            const Cepage *chardonnay = essai._catalogue.chercher(sondeCepage("chardonnay"));
             check(chardonnay != nullptr && chardonnay->parentGauche == "Pinot noir"
                     && chardonnay->parentDroit == "Gouais blanc",
                 "parents du Chardonnay");
 
-            const Cepage *muller = essai.catalogue_.chercher(sondeCepage("Muller-Thurgau"));
+            const Cepage *muller = essai._catalogue.chercher(sondeCepage("Muller-Thurgau"));
             check(muller != nullptr && muller->nom == "Müller-Thurgau", "recherche sans tréma");
 
             std::string precedent;
             bool trie = true;
-            essai.catalogue_.parcoursInfixe([&](const Cepage &cepage) -> void {
+            essai._catalogue.parcoursInfixe([&](const Cepage &cepage) -> void {
                 if (!precedent.empty() && clefDe(cepage.nom) < clefDe(precedent)) {
                     trie = false;
                 }
@@ -972,7 +972,7 @@ namespace
             bool vuEff = false;
             bool vuMoi = false;
             bool gardeDepassee = false;
-            essai.cave_.pourChaque([&](std::size_t, const std::shared_ptr<Produit> &vin,
+            essai._cave.pourChaque([&](std::size_t, const std::shared_ptr<Produit> &vin,
                                        const void *, const void *) -> void {
                 if (vin->nomClasse() == "Vin") {
                     vuVin = true;
@@ -991,22 +991,22 @@ namespace
             check(vuVin && vuEff && vuMoi, "les trois classes sont dans la cave");
             check(gardeDepassee, "le Layon 1990 est hors garde");
 
-            const std::shared_ptr<Produit> &premier = *essai.cave_.en(0);
-            const std::shared_ptr<Produit> &dernier = *essai.cave_.en(3);
+            const std::shared_ptr<Produit> &premier = *essai._cave.en(0);
+            const std::shared_ptr<Produit> &dernier = *essai._cave.en(3);
             check(premier->conseilService() != dernier->conseilService(),
                 "le conseil dépend de la classe réelle");
 
             essai.construireGenealogie("Müller-Thurgau");
-            check(essai.genealogie_.taille() == 5, "généalogie du Müller-Thurgau : 5 nœuds");
-            check(essai.genealogie_.hauteur() == 3, "généalogie du Müller-Thurgau : hauteur 3");
+            check(essai._genealogie.taille() == 5, "généalogie du Müller-Thurgau : 5 nœuds");
+            check(essai._genealogie.hauteur() == 3, "généalogie du Müller-Thurgau : hauteur 3");
             return echecs;
         }
 
-        JournalPasAPas journal_;                      /**< Journal de la séance. */
-        ArbreRecherche<Cepage> catalogue_;            /**< Catalogue, trié par le nom. */
-        ArbreBinaire<std::string> genealogie_;        /**< Dernière généalogie construite. */
-        ListeChainee<std::shared_ptr<Produit>> cave_; /**< Bouteilles, dans l'ordre des verres. */
-        int prochainCode_ = 1;                        /**< Prochain numéro de code DC-xx. */
+        JournalPasAPas _journal;                      /**< Journal de la séance. */
+        ArbreRecherche<Cepage> _catalogue;            /**< Catalogue, trié par le nom. */
+        ArbreBinaire<std::string> _genealogie;        /**< Dernière généalogie construite. */
+        ListeChainee<std::shared_ptr<Produit>> _cave; /**< Bouteilles, dans l'ordre des verres. */
+        int _prochainCode = 1;                        /**< Prochain numéro de code DC-xx. */
 
         /**
          * @brief Lit une ligne, sans les espaces de bord.
@@ -1139,7 +1139,7 @@ namespace
          */
         auto lireIndexOuFin(const std::string &invite, int &index) const -> bool
         {
-            const int max = static_cast<int>(cave_.taille());
+            const int max = static_cast<int>(_cave.taille());
             for (;;) {
                 std::string ligne;
                 if (!lireLigne(invite, ligne)) {

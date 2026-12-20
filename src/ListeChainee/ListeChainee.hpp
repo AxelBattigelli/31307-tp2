@@ -126,9 +126,9 @@ template<typename T> class ListeChainee {
     void dire(const std::string &message);
     static std::string adresse(const void *pointeur);
 
-    std::unique_ptr<Noeud> tete_;       /**< Tête possédée. */
-    std::size_t taille_ = 0;            /**< Nombre de chaînons. */
-    JournalPasAPas *journal_ = nullptr; /**< Journal suivi, ou nullptr. */
+    std::unique_ptr<Noeud> _tete;       /**< Tête possédée. */
+    std::size_t _taille = 0;            /**< Nombre de chaînons. */
+    JournalPasAPas *_journal = nullptr; /**< Journal suivi, ou nullptr. */
 };
 
 #include "ListeChainee/ListeChainee.cpp"

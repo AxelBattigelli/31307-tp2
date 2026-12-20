@@ -31,23 +31,23 @@ template<typename T> ArbreBinaire<T>::Noeud::Noeud(T valeur) : valeur(std::move(
 
 template<typename T> void ArbreBinaire<T>::suivre(JournalPasAPas *journal)
 {
-    journal_ = journal;
+    _journal = journal;
 }
 
 template<typename T> bool ArbreBinaire<T>::vide() const
 {
-    return racine_ == nullptr;
+    return _racine == nullptr;
 }
 
 template<typename T> typename ArbreBinaire<T>::Noeud *ArbreBinaire<T>::racine()
 {
-    return racine_.get();
+    return _racine.get();
 }
 
 template<typename T>
 auto ArbreBinaire<T>::racine() const -> const typename ArbreBinaire<T>::Noeud *
 {
-    return racine_.get();
+    return _racine.get();
 }
 
 template<typename T>
@@ -58,51 +58,51 @@ std::unique_ptr<typename ArbreBinaire<T>::Noeud> ArbreBinaire<T>::creer(T valeur
 
 template<typename T> void ArbreBinaire<T>::definirRacine(std::unique_ptr<Noeud> racine)
 {
-    dire("La racine passe de " + adresse(racine_.get()) + " à " + adresse(racine.get()) + ".");
-    racine_ = std::move(racine);
+    dire("La racine passe de " + adresse(_racine.get()) + " à " + adresse(racine.get()) + ".");
+    _racine = std::move(racine);
 }
 
 template<typename T> void ArbreBinaire<T>::effacer()
 {
-    dire("Effacement de l'arbre, racine " + adresse(racine_.get()) + ".");
-    racine_.reset();
+    dire("Effacement de l'arbre, racine " + adresse(_racine.get()) + ".");
+    _racine.reset();
 }
 
 template<typename T> template<typename F> void ArbreBinaire<T>::parcoursPrefixe(F visiteur) const
 {
-    prefixe(racine_.get(), visiteur);
+    prefixe(_racine.get(), visiteur);
 }
 
 template<typename T> template<typename F> void ArbreBinaire<T>::parcoursInfixe(F visiteur) const
 {
-    infixe(racine_.get(), visiteur);
+    infixe(_racine.get(), visiteur);
 }
 
 template<typename T> template<typename F> void ArbreBinaire<T>::parcoursPostfixe(F visiteur) const
 {
-    postfixe(racine_.get(), visiteur);
+    postfixe(_racine.get(), visiteur);
 }
 
 template<typename T> int ArbreBinaire<T>::taille() const
 {
-    return compter(racine_.get());
+    return compter(_racine.get());
 }
 
 template<typename T> int ArbreBinaire<T>::hauteur() const
 {
-    return mesurer(racine_.get());
+    return mesurer(_racine.get());
 }
 
 template<typename T>
 void ArbreBinaire<T>::afficher(
     std::ostream &flux, const std::function<std::string(const T &)> &libelle) const
 {
-    if (!racine_) {
+    if (!_racine) {
         flux << "(arbre vide)\n";
         return;
     }
-    flux << libelle(racine_->valeur) << "\n";
-    dessinerEnfants(flux, racine_.get(), "", libelle);
+    flux << libelle(_racine->valeur) << "\n";
+    dessinerEnfants(flux, _racine.get(), "", libelle);
 }
 
 template<typename T>
@@ -182,8 +182,8 @@ template<typename T> int ArbreBinaire<T>::mesurer(const Noeud *n) const
 
 template<typename T> void ArbreBinaire<T>::dire(const std::string &message)
 {
-    if (journal_ != nullptr) {
-        journal_->pas(message);
+    if (_journal != nullptr) {
+        _journal->pas(message);
     }
 }
 
@@ -201,44 +201,44 @@ template<typename T> ArbreRecherche<T>::Noeud::Noeud(T valeur) : valeur(std::mov
 
 template<typename T> void ArbreRecherche<T>::suivre(JournalPasAPas *journal)
 {
-    journal_ = journal;
+    _journal = journal;
 }
 
 template<typename T>
 void ArbreRecherche<T>::definirAvant(std::function<bool(const T &, const T &)> avant)
 {
-    avant_ = std::move(avant);
+    _avant = std::move(avant);
 }
 
 template<typename T>
 void ArbreRecherche<T>::definirLibelle(std::function<std::string(const T &)> libelle)
 {
-    libelle_ = std::move(libelle);
+    _libelle = std::move(libelle);
 }
 
 template<typename T> bool ArbreRecherche<T>::vide() const
 {
-    return racine_ == nullptr;
+    return _racine == nullptr;
 }
 
 template<typename T> int ArbreRecherche<T>::taille() const
 {
-    return compter(racine_.get());
+    return compter(_racine.get());
 }
 
 template<typename T> int ArbreRecherche<T>::hauteur() const
 {
-    return mesurer(racine_.get());
+    return mesurer(_racine.get());
 }
 
 template<typename T> bool ArbreRecherche<T>::inserer(T valeur)
 {
-    return insererLien(racine_, nullptr, std::move(valeur));
+    return insererLien(_racine, nullptr, std::move(valeur));
 }
 
 template<typename T> const T *ArbreRecherche<T>::chercher(const T &cible) const
 {
-    const Noeud *courant = racine_.get();
+    const Noeud *courant = _racine.get();
     while (courant != nullptr) {
         if (avant(cible, courant->valeur)) {
             courant = courant->gauche.get();
@@ -254,61 +254,61 @@ template<typename T> const T *ArbreRecherche<T>::chercher(const T &cible) const
 template<typename T> bool ArbreRecherche<T>::retirer(const T &cible)
 {
     bool retire = false;
-    racine_ = retirerDepuis(std::move(racine_), cible, retire);
+    _racine = retirerDepuis(std::move(_racine), cible, retire);
     return retire;
 }
 
 template<typename T> void ArbreRecherche<T>::effacer()
 {
-    racine_.reset();
+    _racine.reset();
 }
 
 template<typename T> template<typename F> void ArbreRecherche<T>::parcoursPrefixe(F visiteur) const
 {
-    prefixe(racine_.get(), visiteur);
+    prefixe(_racine.get(), visiteur);
 }
 
 template<typename T> template<typename F> void ArbreRecherche<T>::parcoursInfixe(F visiteur) const
 {
-    infixe(racine_.get(), visiteur);
+    infixe(_racine.get(), visiteur);
 }
 
 template<typename T>
 template<typename F>
 void ArbreRecherche<T>::parcoursPostfixe(F visiteur) const
 {
-    postfixe(racine_.get(), visiteur);
+    postfixe(_racine.get(), visiteur);
 }
 
 template<typename T> void ArbreRecherche<T>::afficher(std::ostream &flux) const
 {
-    if (!racine_) {
+    if (!_racine) {
         flux << "(arbre vide)\n";
         return;
     }
-    flux << etiquette(racine_->valeur) << "\n";
-    dessinerEnfants(flux, racine_.get(), "");
+    flux << etiquette(_racine->valeur) << "\n";
+    dessinerEnfants(flux, _racine.get(), "");
 }
 
 template<typename T> void ArbreRecherche<T>::afficherLiens(std::ostream &flux) const
 {
-    if (!racine_) {
+    if (!_racine) {
         flux << "(arbre vide)\n";
         return;
     }
     flux << "nœud              contenu                           gauche            droite\n";
-    liens(flux, racine_.get());
+    liens(flux, _racine.get());
 }
 
 template<typename T> bool ArbreRecherche<T>::avant(const T &premier, const T &second) const
 {
-    return avant_(premier, second);
+    return _avant(premier, second);
 }
 
 template<typename T> std::string ArbreRecherche<T>::etiquette(const T &valeur) const
 {
-    if (libelle_) {
-        return libelle_(valeur);
+    if (_libelle) {
+        return _libelle(valeur);
     }
     return "(élément)";
 }
@@ -513,8 +513,8 @@ template<typename T> int ArbreRecherche<T>::mesurer(const Noeud *n) const
 
 template<typename T> void ArbreRecherche<T>::dire(const std::string &message)
 {
-    if (journal_ != nullptr) {
-        journal_->pas(message);
+    if (_journal != nullptr) {
+        _journal->pas(message);
     }
 }
 

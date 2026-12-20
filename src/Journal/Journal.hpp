@@ -52,8 +52,8 @@ class JournalPasAPas {
     void pas(const std::string &message);
 
   private:
-    bool actif_ = false; /**< Vrai si les pas sont affichés. */
-    int etape_ = 0;      /**< Numéro du pas courant dans l'opération. */
+    bool _actif = false; /**< Vrai si les pas sont affichés. */
+    int _etape = 0;      /**< Numéro du pas courant dans l'opération. */
 };
 
 /**
@@ -79,6 +79,6 @@ class SilenceJournal {
     auto operator=(const SilenceJournal &) -> SilenceJournal & = delete;
 
   private:
-    JournalPasAPas &journal_; /**< Journal gardé. */
-    bool etaitActif_;         /**< État à restaurer. */
+    JournalPasAPas &_journal; /**< Journal gardé. */
+    bool _etaitActif;         /**< État à restaurer. */
 };

@@ -156,8 +156,8 @@ template<typename T> class ArbreBinaire {
     void dire(const std::string &message);
     static std::string adresse(const void *pointeur);
 
-    std::unique_ptr<Noeud> racine_;     /**< Racine possédée. */
-    JournalPasAPas *journal_ = nullptr; /**< Journal suivi, ou nullptr. */
+    std::unique_ptr<Noeud> _racine;     /**< Racine possédée. */
+    JournalPasAPas *_journal = nullptr; /**< Journal suivi, ou nullptr. */
 };
 
 /**
@@ -319,10 +319,10 @@ template<typename T> class ArbreRecherche {
     void dire(const std::string &message);
     static std::string adresse(const void *pointeur);
 
-    std::unique_ptr<Noeud> racine_;                   /**< Racine possédée. */
-    JournalPasAPas *journal_ = nullptr;               /**< Journal suivi, ou nullptr. */
-    std::function<bool(const T &, const T &)> avant_; /**< Ordre de recherche. */
-    std::function<std::string(const T &)> libelle_;   /**< Texte affiché pour une valeur. */
+    std::unique_ptr<Noeud> _racine;                   /**< Racine possédée. */
+    JournalPasAPas *_journal = nullptr;               /**< Journal suivi, ou nullptr. */
+    std::function<bool(const T &, const T &)> _avant; /**< Ordre de recherche. */
+    std::function<std::string(const T &)> _libelle;   /**< Texte affiché pour une valeur. */
 };
 
 #include "ArbreBinaire/ArbreBinaire.cpp"

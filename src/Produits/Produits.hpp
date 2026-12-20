@@ -74,10 +74,10 @@ class Produit {
     /** @brief Nom de la classe réelle, pour le menu et les contrôles. */
     [[nodiscard]] virtual auto nomClasse() const -> std::string = 0;
 
-  protected:
-    std::string nom_;  /**< Nom commercial. */
-    std::string code_; /**< Code interne. */
-    double prix_;      /**< Prix en dollars. */
+  private:
+    std::string _nom;  /**< Nom commercial. */
+    std::string _code; /**< Code interne. */
+    double _prix;      /**< Prix en dollars. */
 };
 
 /**
@@ -105,9 +105,9 @@ class Boisson : virtual public Produit {
     /** @brief Volume en millilitres. */
     [[nodiscard]] auto volumeMl() const -> int;
 
-  protected:
-    double degre_; /**< Degré d'alcool, en pourcentage. */
-    int volumeMl_; /**< Volume en millilitres. */
+  private:
+    double _degre; /**< Degré d'alcool, en pourcentage. */
+    int _volumeMl; /**< Volume en millilitres. */
 };
 
 /**
@@ -144,9 +144,9 @@ class Perissable : virtual public Produit {
      */
     [[nodiscard]] auto horsGarde(int anneeCourante) const -> bool;
 
-  protected:
-    int annee_;       /**< Millésime. */
-    int gardeAnnees_; /**< Durée de garde, en années. */
+  private:
+    int _annee;       /**< Millésime. */
+    int _gardeAnnees; /**< Durée de garde, en années. */
 };
 
 /**
@@ -197,9 +197,10 @@ class Vin : public Boisson, public Perissable {
      */
     void decrireCommun(std::ostream &flux) const;
 
-    std::string cepage_;      /**< Nom du cépage. */
-    std::string appellation_; /**< Appellation. */
-    std::string robe_;        /**< Robe. */
+  private:
+    std::string _cepage;      /**< Nom du cépage. */
+    std::string _appellation; /**< Appellation. */
+    std::string _robe;        /**< Robe. */
 };
 
 /**
@@ -233,8 +234,8 @@ class VinEffervescent : public Vin {
     [[nodiscard]] auto nomClasse() const -> std::string override;
 
   private:
-    double pression_;     /**< Pression en bar. */
-    std::string methode_; /**< Méthode d'élaboration. */
+    double _pression;     /**< Pression en bar. */
+    std::string _methode; /**< Méthode d'élaboration. */
 };
 
 /**
@@ -267,7 +268,7 @@ class VinMoelleux : public Vin {
     [[nodiscard]] auto nomClasse() const -> std::string override;
 
   private:
-    int sucreResiduel_; /**< Sucre résiduel, en grammes par litre. */
+    int _sucreResiduel; /**< Sucre résiduel, en grammes par litre. */
 };
 
 /**
