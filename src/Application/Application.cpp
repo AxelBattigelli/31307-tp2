@@ -23,9 +23,9 @@
 #include <utility>
 
 #ifdef _WIN32
-#include <io.h>
+    #include <io.h>
 #else
-#include <unistd.h>
+    #include <unistd.h>
 #endif
 
 /**
@@ -610,10 +610,10 @@ namespace
          * @brief Écrit un parcours de la généalogie sur une ligne.
          * @param titre Texte placé avant la liste.
          * @param pre Vrai pour le parcours préfixe.
-         * @param in Vrai pour le parcours infixe.
+         * @param infixe Vrai pour le parcours infixe.
          * @param post Vrai pour le parcours postfixe.
          */
-        void ecrireParcoursGene(const char *titre, bool pre, bool in, bool post) const
+        void ecrireParcoursGene(const char *titre, bool pre, bool infixe, bool post) const
         {
             std::cout << titre << " : ";
             bool premier = true;
@@ -626,7 +626,7 @@ namespace
             };
             if (pre) {
                 genealogie_.parcoursPrefixe(ecrire);
-            } else if (in) {
+            } else if (infixe) {
                 genealogie_.parcoursInfixe(ecrire);
             } else if (post) {
                 genealogie_.parcoursPostfixe(ecrire);
@@ -933,8 +933,8 @@ namespace
         [[nodiscard]] static auto verifierDomaine() -> int
         {
             int echecs = 0;
-            auto check = [&](bool ok, const char *message) -> void {
-                if (!ok) {
+            auto check = [&](bool reussi, const char *message) -> void {
+                if (!reussi) {
                     std::cerr << "Échec : " << message << "\n";
                     ++echecs;
                 }
@@ -1087,9 +1087,9 @@ namespace
                 }
                 try {
                     std::size_t pos = 0;
-                    const int lu = std::stoi(ligne, &pos);
-                    if (pos == ligne.size() && lu >= min && lu <= max) {
-                        valeur = lu;
+                    const int valeurLue = std::stoi(ligne, &pos);
+                    if (pos == ligne.size() && valeurLue >= min && valeurLue <= max) {
+                        valeur = valeurLue;
                         return true;
                     }
                 } catch (const std::exception &) {}
@@ -1120,9 +1120,9 @@ namespace
                 }
                 try {
                     std::size_t pos = 0;
-                    const double lu = std::stod(ligne, &pos);
-                    if (pos == ligne.size() && lu >= min && lu <= max) {
-                        valeur = lu;
+                    const double valeurLue = std::stod(ligne, &pos);
+                    if (pos == ligne.size() && valeurLue >= min && valeurLue <= max) {
+                        valeur = valeurLue;
                         return true;
                     }
                 } catch (const std::exception &) {}
@@ -1150,9 +1150,9 @@ namespace
                 }
                 try {
                     std::size_t pos = 0;
-                    const int lu = std::stoi(ligne, &pos);
-                    if (pos == ligne.size() && lu >= 0 && lu <= max) {
-                        index = lu;
+                    const int valeurLue = std::stoi(ligne, &pos);
+                    if (pos == ligne.size() && valeurLue >= 0 && valeurLue <= max) {
+                        index = valeurLue;
                         return true;
                     }
                 } catch (const std::exception &) {}
@@ -1181,16 +1181,17 @@ namespace
     auto verifierStructures() -> int
     {
         int echecs = 0;
-        auto const check = [&](bool ok, const char *message) -> void {
-            if (!ok) {
+        auto const check = [&](bool reussi, const char *message) -> void {
+            if (!reussi) {
                 std::cerr << "Échec : " << message << "\n";
                 ++echecs;
             }
         };
 
         ArbreRecherche<std::string> arbre;
-        arbre.definirAvant(
-            [](const std::string &a, const std::string &b) -> bool { return a < b; });
+        arbre.definirAvant([](const std::string &premier, const std::string &second) -> bool {
+            return premier < second;
+        });
         arbre.definirLibelle([](const std::string &nom) -> std::string { return nom; });
         for (const char *nom : {"M", "D", "T", "B", "F", "R", "Z"}) {
             check(arbre.inserer(nom), "insertion dans l'arbre de test");
@@ -1212,8 +1213,9 @@ namespace
         check(arbre.taille() == 5, "taille après deux retraits");
 
         ArbreRecherche<std::string> unFils;
-        unFils.definirAvant(
-            [](const std::string &a, const std::string &b) -> bool { return a < b; });
+        unFils.definirAvant([](const std::string &premier, const std::string &second) -> bool {
+            return premier < second;
+        });
         unFils.definirLibelle([](const std::string &nom) -> std::string { return nom; });
         for (const char *nom : {"B", "A", "C", "D"}) {
             unFils.inserer(nom);

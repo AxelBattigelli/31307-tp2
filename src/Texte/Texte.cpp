@@ -17,15 +17,15 @@
  * @brief Implémentation de l'affichage et des clés de tri.
  */
 
-auto largeurAffichee(const std::string &s) -> std::size_t
+auto largeurAffichee(const std::string &texte) -> std::size_t
 {
-    std::size_t n = 0;
-    for (unsigned char const c : s) {
-        if ((c & 0xC0) != 0x80) {
-            ++n;
+    std::size_t compte = 0;
+    for (unsigned char const octet : texte) {
+        if ((octet & 0xC0) != 0x80) {
+            ++compte;
         }
     }
-    return n;
+    return compte;
 }
 
 auto repeter(const std::string &morceau, std::size_t fois) -> std::string
@@ -53,33 +53,33 @@ void separateur()
     std::cout << repeter("─", 64) << "\n";
 }
 
-auto sansBords(std::string s) -> std::string
+auto sansBords(std::string texte) -> std::string
 {
     std::size_t debut = 0;
-    while (debut < s.size() && (std::isspace(static_cast<unsigned char>(s[debut])) != 0)) {
+    while (debut < texte.size() && (std::isspace(static_cast<unsigned char>(texte[debut])) != 0)) {
         ++debut;
     }
-    std::size_t fin = s.size();
-    while (fin > debut && (std::isspace(static_cast<unsigned char>(s[fin - 1])) != 0)) {
+    std::size_t fin = texte.size();
+    while (fin > debut && (std::isspace(static_cast<unsigned char>(texte[fin - 1])) != 0)) {
         --fin;
     }
-    return s.substr(debut, fin - debut);
+    return texte.substr(debut, fin - debut);
 }
 
-auto clefDe(const std::string &s) -> std::string
+auto clefDe(const std::string &nom) -> std::string
 {
     std::string sortie;
-    sortie.reserve(s.size());
-    for (std::size_t i = 0; i < s.size();) {
-        const auto c = static_cast<unsigned char>(s[i]);
-        if (c < 128) {
-            sortie.push_back(static_cast<char>(std::tolower(c)));
+    sortie.reserve(nom.size());
+    for (std::size_t i = 0; i < nom.size();) {
+        const auto octet = static_cast<unsigned char>(nom[i]);
+        if (octet < 128) {
+            sortie.push_back(static_cast<char>(std::tolower(octet)));
             ++i;
             continue;
         }
-        if ((c & 0xE0) == 0xC0 && i + 1 < s.size()) {
-            const auto c2 = static_cast<unsigned char>(s[i + 1]);
-            const unsigned int point = ((c & 0x1FU) << 6) | (c2 & 0x3FU);
+        if ((octet & 0xE0) == 0xC0 && i + 1 < nom.size()) {
+            const auto octetSuivant = static_cast<unsigned char>(nom[i + 1]);
+            const unsigned int point = ((octet & 0x1FU) << 6) | (octetSuivant & 0x3FU);
             char remplacement = 0;
             switch (point) {
                 case 0xE0:
@@ -130,13 +130,13 @@ auto clefDe(const std::string &s) -> std::string
             if (remplacement != 0) {
                 sortie.push_back(remplacement);
             } else {
-                sortie.push_back(static_cast<char>(c));
-                sortie.push_back(static_cast<char>(c2));
+                sortie.push_back(static_cast<char>(octet));
+                sortie.push_back(static_cast<char>(octetSuivant));
             }
             i += 2;
             continue;
         }
-        sortie.push_back(static_cast<char>(c));
+        sortie.push_back(static_cast<char>(octet));
         ++i;
     }
     return sortie;

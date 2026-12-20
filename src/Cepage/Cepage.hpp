@@ -39,11 +39,11 @@ struct Cepage {
 
 /**
  * @brief Comparateur du catalogue : ordre des noms, accents rabattus.
- * @param a Premier cépage.
- * @param b Second cépage.
- * @return Vrai si le nom de a se classe avant celui de b.
+ * @param premier Premier cépage.
+ * @param second Second cépage.
+ * @return Vrai si le nom de premier se classe avant celui de second.
  */
-auto cepageAvant(const Cepage &a, const Cepage &b) -> bool;
+auto cepageAvant(const Cepage &premier, const Cepage &second) -> bool;
 
 /**
  * @brief Fiche minimale pour chercher un nom dans l'arbre.

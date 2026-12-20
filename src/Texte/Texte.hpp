@@ -16,13 +16,13 @@
 
 /**
  * @brief Largeur en caractères affichés, pas en octets.
- * @param s Texte UTF-8.
+ * @param texte Texte UTF-8.
  * @return Nombre de points de code.
  *
  * Les accents et les cadres Unicode comptent pour un, sinon les
  * bandeaux se décalent.
  */
-auto largeurAffichee(const std::string &s) -> std::size_t;
+auto largeurAffichee(const std::string &texte) -> std::size_t;
 
 /**
  * @brief Répète un morceau de texte.
@@ -43,18 +43,18 @@ void separateur();
 
 /**
  * @brief Enlève les espaces en tête et en queue.
- * @param s Texte saisi.
+ * @param texte Texte saisi.
  * @return Le même texte, sans bords.
  */
-auto sansBords(std::string s) -> std::string;
+auto sansBords(std::string texte) -> std::string;
 
 /**
  * @brief Clé de tri et de recherche.
- * @param s Nom saisi ou nom du catalogue.
+ * @param nom Nom saisi ou nom du catalogue.
  * @return Une clé en minuscules, accents courants rabattus.
  *
  * L'ordre des octets UTF-8 met « ü » après « z », donc
  * « Müller-Thurgau » se rangeait n'importe où. Je rabats les accents
  * courants pour que la recherche pardonne aussi une saisie sans tréma.
  */
-auto clefDe(const std::string &s) -> std::string;
+auto clefDe(const std::string &nom) -> std::string;

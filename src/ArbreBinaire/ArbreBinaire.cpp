@@ -27,7 +27,7 @@
  * modèles, le compilateur a besoin du corps des fonctions.
  */
 
-template<typename T> ArbreBinaire<T>::Noeud::Noeud(T v) : valeur(std::move(v)) {}
+template<typename T> ArbreBinaire<T>::Noeud::Noeud(T valeur) : valeur(std::move(valeur)) {}
 
 template<typename T> void ArbreBinaire<T>::suivre(JournalPasAPas *journal)
 {
@@ -95,14 +95,14 @@ template<typename T> int ArbreBinaire<T>::hauteur() const
 
 template<typename T>
 void ArbreBinaire<T>::afficher(
-    std::ostream &os, const std::function<std::string(const T &)> &libelle) const
+    std::ostream &flux, const std::function<std::string(const T &)> &libelle) const
 {
     if (!racine_) {
-        os << "(arbre vide)\n";
+        flux << "(arbre vide)\n";
         return;
     }
-    os << libelle(racine_->valeur) << "\n";
-    dessinerEnfants(os, racine_.get(), "", libelle);
+    flux << libelle(racine_->valeur) << "\n";
+    dessinerEnfants(flux, racine_.get(), "", libelle);
 }
 
 template<typename T>
@@ -142,24 +142,24 @@ void ArbreBinaire<T>::postfixe(const Noeud *n, F &visiteur) const
 }
 
 template<typename T>
-void ArbreBinaire<T>::dessinerEnfants(std::ostream &os, const Noeud *n, const std::string &prefixe,
-    const std::function<std::string(const T &)> &libelle) const
+void ArbreBinaire<T>::dessinerEnfants(std::ostream &flux, const Noeud *n,
+    const std::string &prefixe, const std::function<std::string(const T &)> &libelle) const
 {
     if (n->gauche) {
-        dessiner(os, n->gauche.get(), prefixe, "G", n->droite == nullptr, libelle);
+        dessiner(flux, n->gauche.get(), prefixe, "G", n->droite == nullptr, libelle);
     }
     if (n->droite) {
-        dessiner(os, n->droite.get(), prefixe, "D", true, libelle);
+        dessiner(flux, n->droite.get(), prefixe, "D", true, libelle);
     }
 }
 
 template<typename T>
-void ArbreBinaire<T>::dessiner(std::ostream &os, const Noeud *n, const std::string &prefixe,
+void ArbreBinaire<T>::dessiner(std::ostream &flux, const Noeud *n, const std::string &prefixe,
     const char *cote, bool dernier, const std::function<std::string(const T &)> &libelle) const
 {
-    os << prefixe << (dernier ? "└── " : "├── ") << cote << " " << libelle(n->valeur) << "\n";
+    flux << prefixe << (dernier ? "└── " : "├── ") << cote << " " << libelle(n->valeur) << "\n";
     const std::string suite = prefixe + (dernier ? "    " : "│   ");
-    dessinerEnfants(os, n, suite, libelle);
+    dessinerEnfants(flux, n, suite, libelle);
 }
 
 template<typename T> int ArbreBinaire<T>::compter(const Noeud *n) const
@@ -175,9 +175,9 @@ template<typename T> int ArbreBinaire<T>::mesurer(const Noeud *n) const
     if (n == nullptr) {
         return 0;
     }
-    const int g = mesurer(n->gauche.get());
-    const int d = mesurer(n->droite.get());
-    return 1 + (g > d ? g : d);
+    const int hauteurGauche = mesurer(n->gauche.get());
+    const int hauteurDroite = mesurer(n->droite.get());
+    return 1 + (hauteurGauche > hauteurDroite ? hauteurGauche : hauteurDroite);
 }
 
 template<typename T> void ArbreBinaire<T>::dire(const std::string &message)
@@ -187,17 +187,17 @@ template<typename T> void ArbreBinaire<T>::dire(const std::string &message)
     }
 }
 
-template<typename T> std::string ArbreBinaire<T>::adresse(const void *p)
+template<typename T> std::string ArbreBinaire<T>::adresse(const void *pointeur)
 {
-    if (p == nullptr) {
+    if (pointeur == nullptr) {
         return "nul";
     }
     std::ostringstream flux;
-    flux << p;
+    flux << pointeur;
     return flux.str();
 }
 
-template<typename T> ArbreRecherche<T>::Noeud::Noeud(T v) : valeur(std::move(v)) {}
+template<typename T> ArbreRecherche<T>::Noeud::Noeud(T valeur) : valeur(std::move(valeur)) {}
 
 template<typename T> void ArbreRecherche<T>::suivre(JournalPasAPas *journal)
 {
@@ -280,29 +280,29 @@ void ArbreRecherche<T>::parcoursPostfixe(F visiteur) const
     postfixe(racine_.get(), visiteur);
 }
 
-template<typename T> void ArbreRecherche<T>::afficher(std::ostream &os) const
+template<typename T> void ArbreRecherche<T>::afficher(std::ostream &flux) const
 {
     if (!racine_) {
-        os << "(arbre vide)\n";
+        flux << "(arbre vide)\n";
         return;
     }
-    os << etiquette(racine_->valeur) << "\n";
-    dessinerEnfants(os, racine_.get(), "");
+    flux << etiquette(racine_->valeur) << "\n";
+    dessinerEnfants(flux, racine_.get(), "");
 }
 
-template<typename T> void ArbreRecherche<T>::afficherLiens(std::ostream &os) const
+template<typename T> void ArbreRecherche<T>::afficherLiens(std::ostream &flux) const
 {
     if (!racine_) {
-        os << "(arbre vide)\n";
+        flux << "(arbre vide)\n";
         return;
     }
-    os << "nœud              contenu                           gauche            droite\n";
-    liens(os, racine_.get());
+    flux << "nœud              contenu                           gauche            droite\n";
+    liens(flux, racine_.get());
 }
 
-template<typename T> bool ArbreRecherche<T>::avant(const T &a, const T &b) const
+template<typename T> bool ArbreRecherche<T>::avant(const T &premier, const T &second) const
 {
-    return avant_(a, b);
+    return avant_(premier, second);
 }
 
 template<typename T> std::string ArbreRecherche<T>::etiquette(const T &valeur) const
@@ -453,44 +453,44 @@ void ArbreRecherche<T>::postfixe(const Noeud *n, F &visiteur) const
 
 template<typename T>
 void ArbreRecherche<T>::dessinerEnfants(
-    std::ostream &os, const Noeud *n, const std::string &prefixe) const
+    std::ostream &flux, const Noeud *n, const std::string &prefixe) const
 {
     if (n->gauche) {
-        dessiner(os, n->gauche.get(), prefixe, "G", n->droite == nullptr);
+        dessiner(flux, n->gauche.get(), prefixe, "G", n->droite == nullptr);
     }
     if (n->droite) {
-        dessiner(os, n->droite.get(), prefixe, "D", true);
+        dessiner(flux, n->droite.get(), prefixe, "D", true);
     }
 }
 
 template<typename T>
-void ArbreRecherche<T>::dessiner(std::ostream &os, const Noeud *n, const std::string &prefixe,
+void ArbreRecherche<T>::dessiner(std::ostream &flux, const Noeud *n, const std::string &prefixe,
     const char *cote, bool dernier) const
 {
-    os << prefixe << (dernier ? "└── " : "├── ") << cote << " " << etiquette(n->valeur) << "\n";
+    flux << prefixe << (dernier ? "└── " : "├── ") << cote << " " << etiquette(n->valeur) << "\n";
     const std::string suite = prefixe + (dernier ? "    " : "│   ");
-    dessinerEnfants(os, n, suite);
+    dessinerEnfants(flux, n, suite);
 }
 
-template<typename T> void ArbreRecherche<T>::liens(std::ostream &os, const Noeud *n) const
+template<typename T> void ArbreRecherche<T>::liens(std::ostream &flux, const Noeud *n) const
 {
     if (n == nullptr) {
         return;
     }
-    os << completer(adresse(n), 16) << "  " << completer(etiquette(n->valeur), 32) << "  "
-       << completer(adresse(n->gauche.get()), 16) << "  " << adresse(n->droite.get()) << "\n";
-    liens(os, n->gauche.get());
-    liens(os, n->droite.get());
+    flux << completer(adresse(n), 16) << "  " << completer(etiquette(n->valeur), 32) << "  "
+         << completer(adresse(n->gauche.get()), 16) << "  " << adresse(n->droite.get()) << "\n";
+    liens(flux, n->gauche.get());
+    liens(flux, n->droite.get());
 }
 
 template<typename T>
-std::string ArbreRecherche<T>::completer(const std::string &s, std::size_t largeur)
+std::string ArbreRecherche<T>::completer(const std::string &texte, std::size_t largeur)
 {
-    const std::size_t w = largeurAffichee(s);
-    if (w >= largeur) {
-        return s;
+    const std::size_t largeurTexte = largeurAffichee(texte);
+    if (largeurTexte >= largeur) {
+        return texte;
     }
-    return s + std::string(largeur - w, ' ');
+    return texte + std::string(largeur - largeurTexte, ' ');
 }
 
 template<typename T> int ArbreRecherche<T>::compter(const Noeud *n) const
@@ -506,9 +506,9 @@ template<typename T> int ArbreRecherche<T>::mesurer(const Noeud *n) const
     if (n == nullptr) {
         return 0;
     }
-    const int g = mesurer(n->gauche.get());
-    const int d = mesurer(n->droite.get());
-    return 1 + (g > d ? g : d);
+    const int hauteurGauche = mesurer(n->gauche.get());
+    const int hauteurDroite = mesurer(n->droite.get());
+    return 1 + (hauteurGauche > hauteurDroite ? hauteurGauche : hauteurDroite);
 }
 
 template<typename T> void ArbreRecherche<T>::dire(const std::string &message)
@@ -518,13 +518,13 @@ template<typename T> void ArbreRecherche<T>::dire(const std::string &message)
     }
 }
 
-template<typename T> std::string ArbreRecherche<T>::adresse(const void *p)
+template<typename T> std::string ArbreRecherche<T>::adresse(const void *pointeur)
 {
-    if (p == nullptr) {
+    if (pointeur == nullptr) {
         return "nul";
     }
     std::ostringstream flux;
-    flux << p;
+    flux << pointeur;
     return flux.str();
 }
 

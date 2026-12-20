@@ -39,7 +39,7 @@ template<typename T> class ListeChainee {
         T valeur;
         std::unique_ptr<Noeud> suivant;
 
-        explicit Noeud(T v);
+        explicit Noeud(T valeur);
     };
 
   public:
@@ -124,7 +124,7 @@ template<typename T> class ListeChainee {
     [[nodiscard]] auto noeudEn(std::size_t index) const -> const Noeud *;
 
     void dire(const std::string &message);
-    static std::string adresse(const void *p);
+    static std::string adresse(const void *pointeur);
 
     std::unique_ptr<Noeud> tete_;       /**< Tête possédée. */
     std::size_t taille_ = 0;            /**< Nombre de chaînons. */

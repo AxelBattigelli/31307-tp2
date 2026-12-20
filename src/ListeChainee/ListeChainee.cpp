@@ -25,7 +25,7 @@
  * modèle, le compilateur a besoin du corps des fonctions.
  */
 
-template<typename T> ListeChainee<T>::Noeud::Noeud(T v) : valeur(std::move(v)) {}
+template<typename T> ListeChainee<T>::Noeud::Noeud(T valeur) : valeur(std::move(valeur)) {}
 
 template<typename T> void ListeChainee<T>::suivre(JournalPasAPas *journal)
 {
@@ -130,14 +130,14 @@ template<typename T> std::optional<T> ListeChainee<T>::retirer(std::size_t index
 
 template<typename T> T *ListeChainee<T>::en(std::size_t index)
 {
-    Noeud *n = noeudEn(index);
-    return n ? &n->valeur : nullptr;
+    Noeud *noeud = noeudEn(index);
+    return noeud ? &noeud->valeur : nullptr;
 }
 
 template<typename T> auto ListeChainee<T>::en(std::size_t index) const -> const T *
 {
-    const Noeud *n = noeudEn(index);
-    return n ? &n->valeur : nullptr;
+    const Noeud *noeud = noeudEn(index);
+    return noeud ? &noeud->valeur : nullptr;
 }
 
 template<typename T> template<typename F> void ListeChainee<T>::pourChaque(F visiteur) const
@@ -185,13 +185,13 @@ template<typename T> void ListeChainee<T>::dire(const std::string &message)
     }
 }
 
-template<typename T> std::string ListeChainee<T>::adresse(const void *p)
+template<typename T> std::string ListeChainee<T>::adresse(const void *pointeur)
 {
-    if (p == nullptr) {
+    if (pointeur == nullptr) {
         return "nul";
     }
     std::ostringstream flux;
-    flux << p;
+    flux << pointeur;
     return flux.str();
 }
 

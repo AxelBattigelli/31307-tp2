@@ -124,22 +124,22 @@ auto Vin::robe() const -> const std::string &
     return robe_;
 }
 
-void Vin::decrireCommun(std::ostream &os) const
+void Vin::decrireCommun(std::ostream &flux) const
 {
-    os << nom_ << "  [" << code_ << "]\n";
-    os << "  cépage       " << cepage_ << "\n";
-    os << "  appellation  " << appellation_ << "\n";
-    os << "  robe         " << robe_ << "\n";
-    os << "  millésime    " << annee_ << "\n";
-    os << "  alcool       " << alcool(degre_) << "\n";
-    os << "  volume       " << volumeMl_ << " ml\n";
-    os << "  prix         " << monnaie(prix_) << "\n";
-    os << "  garde        " << gardeAnnees_ << " ans\n";
+    flux << nom_ << "  [" << code_ << "]\n";
+    flux << "  cépage       " << cepage_ << "\n";
+    flux << "  appellation  " << appellation_ << "\n";
+    flux << "  robe         " << robe_ << "\n";
+    flux << "  millésime    " << annee_ << "\n";
+    flux << "  alcool       " << alcool(degre_) << "\n";
+    flux << "  volume       " << volumeMl_ << " ml\n";
+    flux << "  prix         " << monnaie(prix_) << "\n";
+    flux << "  garde        " << gardeAnnees_ << " ans\n";
 }
 
-void Vin::decrire(std::ostream &os) const
+void Vin::decrire(std::ostream &flux) const
 {
-    decrireCommun(os);
+    decrireCommun(flux);
 }
 
 auto Vin::famille() const -> std::string
@@ -168,13 +168,13 @@ VinEffervescent::VinEffervescent(const std::string &nom, const std::string &code
       pression_(pression), methode_(std::move(methode))
 {}
 
-void VinEffervescent::decrire(std::ostream &os) const
+void VinEffervescent::decrire(std::ostream &flux) const
 {
-    decrireCommun(os);
+    decrireCommun(flux);
     std::ostringstream pression;
     pression << std::fixed << std::setprecision(1) << pression_;
-    os << "  méthode      " << methode_ << "\n";
-    os << "  pression     " << pression.str() << " bar\n";
+    flux << "  méthode      " << methode_ << "\n";
+    flux << "  pression     " << pression.str() << " bar\n";
 }
 
 auto VinEffervescent::famille() const -> std::string
@@ -203,10 +203,10 @@ VinMoelleux::VinMoelleux(const std::string &nom, const std::string &code, double
       sucreResiduel_(sucreResiduel)
 {}
 
-void VinMoelleux::decrire(std::ostream &os) const
+void VinMoelleux::decrire(std::ostream &flux) const
 {
-    decrireCommun(os);
-    os << "  sucre        " << sucreResiduel_ << " g/L\n";
+    decrireCommun(flux);
+    flux << "  sucre        " << sucreResiduel_ << " g/L\n";
 }
 
 auto VinMoelleux::famille() const -> std::string

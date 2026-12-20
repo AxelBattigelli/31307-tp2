@@ -61,9 +61,9 @@ class Produit {
 
     /**
      * @brief Écrit la fiche complète sur un flux.
-     * @param os Flux de sortie.
+     * @param flux Flux de sortie.
      */
-    virtual void decrire(std::ostream &os) const = 0;
+    virtual void decrire(std::ostream &flux) const = 0;
 
     /** @brief Famille affichée, par exemple « vin tranquille ». */
     [[nodiscard]] virtual auto famille() const -> std::string = 0;
@@ -175,7 +175,7 @@ class Vin : public Boisson, public Perissable {
     Vin(const std::string &nom, const std::string &code, double prix, double degre, int volumeMl,
         int annee, int gardeAnnees, std::string cepage, std::string appellation, std::string robe);
 
-    void decrire(std::ostream &os) const override;
+    void decrire(std::ostream &flux) const override;
     [[nodiscard]] auto famille() const -> std::string override;
     [[nodiscard]] auto conseilService() const -> std::string override;
     [[nodiscard]] auto nomClasse() const -> std::string override;
@@ -190,12 +190,12 @@ class Vin : public Boisson, public Perissable {
   protected:
     /**
      * @brief Écrit les champs communs à tous les vins.
-     * @param os Flux de sortie.
+     * @param flux Flux de sortie.
      *
      * VinEffervescent et VinMoelleux appellent cette fonction, puis
      * ajoutent leurs propres lignes.
      */
-    void decrireCommun(std::ostream &os) const;
+    void decrireCommun(std::ostream &flux) const;
 
     std::string cepage_;      /**< Nom du cépage. */
     std::string appellation_; /**< Appellation. */
@@ -227,7 +227,7 @@ class VinEffervescent : public Vin {
         int volumeMl, int annee, int gardeAnnees, std::string cepage, std::string appellation,
         std::string robe, double pression, std::string methode);
 
-    void decrire(std::ostream &os) const override;
+    void decrire(std::ostream &flux) const override;
     [[nodiscard]] auto famille() const -> std::string override;
     [[nodiscard]] auto conseilService() const -> std::string override;
     [[nodiscard]] auto nomClasse() const -> std::string override;
@@ -261,7 +261,7 @@ class VinMoelleux : public Vin {
         int volumeMl, int annee, int gardeAnnees, std::string cepage, std::string appellation,
         std::string robe, int sucreResiduel);
 
-    void decrire(std::ostream &os) const override;
+    void decrire(std::ostream &flux) const override;
     [[nodiscard]] auto famille() const -> std::string override;
     [[nodiscard]] auto conseilService() const -> std::string override;
     [[nodiscard]] auto nomClasse() const -> std::string override;

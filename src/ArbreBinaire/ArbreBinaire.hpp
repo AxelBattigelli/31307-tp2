@@ -45,9 +45,9 @@ template<typename T> class ArbreBinaire {
 
         /**
          * @brief Construit un nœud sans fils.
-         * @param v Valeur stockée.
+         * @param valeur Valeur stockée.
          */
-        explicit Noeud(T v);
+        explicit Noeud(T valeur);
     };
 
     ArbreBinaire() = default;
@@ -132,10 +132,10 @@ template<typename T> class ArbreBinaire {
 
     /**
      * @brief Dessine l'arbre, G et D marquant le côté.
-     * @param os Flux de sortie.
+     * @param flux Flux de sortie.
      * @param libelle Fonction qui transforme une valeur en texte.
      */
-    void afficher(std::ostream &os, const std::function<std::string(const T &)> &libelle) const;
+    void afficher(std::ostream &flux, const std::function<std::string(const T &)> &libelle) const;
 
   private:
     template<typename F> void prefixe(const Noeud *n, F &visiteur) const;
@@ -144,17 +144,17 @@ template<typename T> class ArbreBinaire {
 
     template<typename F> void postfixe(const Noeud *n, F &visiteur) const;
 
-    void dessinerEnfants(std::ostream &os, const Noeud *n, const std::string &prefixe,
+    void dessinerEnfants(std::ostream &flux, const Noeud *n, const std::string &prefixe,
         const std::function<std::string(const T &)> &libelle) const;
 
-    void dessiner(std::ostream &os, const Noeud *n, const std::string &prefixe, const char *cote,
+    void dessiner(std::ostream &flux, const Noeud *n, const std::string &prefixe, const char *cote,
         bool dernier, const std::function<std::string(const T &)> &libelle) const;
 
     int compter(const Noeud *n) const;
     int mesurer(const Noeud *n) const;
 
     void dire(const std::string &message);
-    static std::string adresse(const void *p);
+    static std::string adresse(const void *pointeur);
 
     std::unique_ptr<Noeud> racine_;     /**< Racine possédée. */
     JournalPasAPas *journal_ = nullptr; /**< Journal suivi, ou nullptr. */
@@ -177,7 +177,7 @@ template<typename T> class ArbreRecherche {
         std::unique_ptr<Noeud> gauche;
         std::unique_ptr<Noeud> droite;
 
-        explicit Noeud(T v);
+        explicit Noeud(T valeur);
     };
 
   public:
@@ -196,7 +196,7 @@ template<typename T> class ArbreRecherche {
 
     /**
      * @brief Fixe l'ordre de recherche.
-     * @param avant Comparateur strict : vrai si a se classe avant b.
+     * @param avant Comparateur strict : vrai si premier se classe avant second.
      */
     void definirAvant(std::function<bool(const T &, const T &)> avant);
 
@@ -276,20 +276,20 @@ template<typename T> class ArbreRecherche {
 
     /**
      * @brief Dessine l'arbre, G et D marquant le côté.
-     * @param os Flux de sortie.
+     * @param flux Flux de sortie.
      */
-    void afficher(std::ostream &os) const;
+    void afficher(std::ostream &flux) const;
 
     /**
      * @brief Tableau des liens, pour voir les adresses et pas seulement le dessin.
-     * @param os Flux de sortie.
+     * @param flux Flux de sortie.
      */
-    void afficherLiens(std::ostream &os) const;
+    void afficherLiens(std::ostream &flux) const;
 
   private:
     // Pas de repli sur operator< : Cepage n'en a pas, et un repli
     // devrait quand même compiler pour tous les T.
-    bool avant(const T &a, const T &b) const;
+    bool avant(const T &premier, const T &second) const;
     std::string etiquette(const T &valeur) const;
 
     bool insererLien(std::unique_ptr<Noeud> &lien, Noeud *parent, T valeur);
@@ -306,18 +306,18 @@ template<typename T> class ArbreRecherche {
 
     template<typename F> void postfixe(const Noeud *n, F &visiteur) const;
 
-    void dessinerEnfants(std::ostream &os, const Noeud *n, const std::string &prefixe) const;
-    void dessiner(std::ostream &os, const Noeud *n, const std::string &prefixe, const char *cote,
+    void dessinerEnfants(std::ostream &flux, const Noeud *n, const std::string &prefixe) const;
+    void dessiner(std::ostream &flux, const Noeud *n, const std::string &prefixe, const char *cote,
         bool dernier) const;
 
-    void liens(std::ostream &os, const Noeud *n) const;
-    static std::string completer(const std::string &s, std::size_t largeur);
+    void liens(std::ostream &flux, const Noeud *n) const;
+    static std::string completer(const std::string &texte, std::size_t largeur);
 
     int compter(const Noeud *n) const;
     int mesurer(const Noeud *n) const;
 
     void dire(const std::string &message);
-    static std::string adresse(const void *p);
+    static std::string adresse(const void *pointeur);
 
     std::unique_ptr<Noeud> racine_;                   /**< Racine possédée. */
     JournalPasAPas *journal_ = nullptr;               /**< Journal suivi, ou nullptr. */

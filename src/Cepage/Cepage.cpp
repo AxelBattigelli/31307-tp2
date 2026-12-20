@@ -19,9 +19,9 @@ auto Cepage::aParents() const -> bool
     return !parentGauche.empty() && !parentDroit.empty();
 }
 
-auto cepageAvant(const Cepage &a, const Cepage &b) -> bool
+auto cepageAvant(const Cepage &premier, const Cepage &second) -> bool
 {
-    return clefDe(a.nom) < clefDe(b.nom);
+    return clefDe(premier.nom) < clefDe(second.nom);
 }
 
 auto sondeCepage(const std::string &nom) -> Cepage
