@@ -8,7 +8,11 @@
 #include "Produits/Produits.hpp"
 
 #include <iomanip>
+#include <ios>
+#include <ostream>
 #include <sstream>
+#include <string>
+#include <utility>
 
 /**
  * @file Produits.cpp
@@ -23,7 +27,7 @@ namespace
      * @param prix Prix en dollars.
      * @return Texte du type « 64.00 $ ».
      */
-    std::string monnaie(double prix)
+    auto monnaie(double prix) -> std::string
     {
         std::ostringstream flux;
         flux << std::fixed << std::setprecision(2) << prix << " $";
@@ -35,7 +39,7 @@ namespace
      * @param degre Degré en pourcentage.
      * @return Texte du type « 12.5 % ».
      */
-    std::string alcool(double degre)
+    auto alcool(double degre) -> std::string
     {
         std::ostringstream flux;
         flux << std::fixed << std::setprecision(1) << degre << " %";
@@ -44,17 +48,17 @@ namespace
 
 } // namespace
 
-const std::string &Produit::nom() const
+auto Produit::nom() const -> const std::string &
 {
     return nom_;
 }
 
-const std::string &Produit::code() const
+auto Produit::code() const -> const std::string &
 {
     return code_;
 }
 
-double Produit::prix() const
+auto Produit::prix() const -> double
 {
     return prix_;
 }
@@ -68,12 +72,12 @@ Boisson::Boisson(
     : Produit(nom, code, prix), degre_(degre), volumeMl_(volumeMl)
 {}
 
-double Boisson::degre() const
+auto Boisson::degre() const -> double
 {
     return degre_;
 }
 
-int Boisson::volumeMl() const
+auto Boisson::volumeMl() const -> int
 {
     return volumeMl_;
 }
@@ -83,39 +87,39 @@ Perissable::Perissable(
     : Produit(nom, code, prix), annee_(annee), gardeAnnees_(gardeAnnees)
 {}
 
-int Perissable::annee() const
+auto Perissable::annee() const -> int
 {
     return annee_;
 }
 
-int Perissable::gardeAnnees() const
+auto Perissable::gardeAnnees() const -> int
 {
     return gardeAnnees_;
 }
 
-bool Perissable::horsGarde(int anneeCourante) const
+auto Perissable::horsGarde(int anneeCourante) const -> bool
 {
     return annee_ + gardeAnnees_ < anneeCourante;
 }
 
-Vin::Vin(std::string nom, std::string code, double prix, double degre, int volumeMl, int annee,
-    int gardeAnnees, std::string cepage, std::string appellation, std::string robe)
+Vin::Vin(const std::string &nom, const std::string &code, double prix, double degre, int volumeMl,
+    int annee, int gardeAnnees, std::string cepage, std::string appellation, std::string robe)
     : Produit(nom, code, prix), Boisson(nom, code, prix, degre, volumeMl),
       Perissable(nom, code, prix, annee, gardeAnnees), cepage_(std::move(cepage)),
       appellation_(std::move(appellation)), robe_(std::move(robe))
 {}
 
-const std::string &Vin::cepage() const
+auto Vin::cepage() const -> const std::string &
 {
     return cepage_;
 }
 
-const std::string &Vin::appellation() const
+auto Vin::appellation() const -> const std::string &
 {
     return appellation_;
 }
 
-const std::string &Vin::robe() const
+auto Vin::robe() const -> const std::string &
 {
     return robe_;
 }
@@ -138,12 +142,12 @@ void Vin::decrire(std::ostream &os) const
     decrireCommun(os);
 }
 
-std::string Vin::famille() const
+auto Vin::famille() const -> std::string
 {
     return "vin tranquille";
 }
 
-std::string Vin::conseilService() const
+auto Vin::conseilService() const -> std::string
 {
     if (robe_ == "rouge") {
         return "Servir entre 16 et 18 °C. Un passage en carafe aide les millésimes jeunes.";
@@ -151,14 +155,14 @@ std::string Vin::conseilService() const
     return "Servir entre 10 et 12 °C, dans un verre à blanc.";
 }
 
-std::string Vin::nomClasse() const
+auto Vin::nomClasse() const -> std::string
 {
     return "Vin";
 }
 
-VinEffervescent::VinEffervescent(std::string nom, std::string code, double prix, double degre,
-    int volumeMl, int annee, int gardeAnnees, std::string cepage, std::string appellation,
-    std::string robe, double pression, std::string methode)
+VinEffervescent::VinEffervescent(const std::string &nom, const std::string &code, double prix,
+    double degre, int volumeMl, int annee, int gardeAnnees, std::string cepage,
+    std::string appellation, std::string robe, double pression, std::string methode)
     : Produit(nom, code, prix), Vin(nom, code, prix, degre, volumeMl, annee, gardeAnnees,
                                     std::move(cepage), std::move(appellation), std::move(robe)),
       pression_(pression), methode_(std::move(methode))
@@ -173,12 +177,12 @@ void VinEffervescent::decrire(std::ostream &os) const
     os << "  pression     " << pression.str() << " bar\n";
 }
 
-std::string VinEffervescent::famille() const
+auto VinEffervescent::famille() const -> std::string
 {
     return "vin effervescent";
 }
 
-std::string VinEffervescent::conseilService() const
+auto VinEffervescent::conseilService() const -> std::string
 {
     std::ostringstream flux;
     flux << std::fixed << std::setprecision(1) << pression_;
@@ -186,14 +190,14 @@ std::string VinEffervescent::conseilService() const
         + methode_ + ") fait partie du vin.";
 }
 
-std::string VinEffervescent::nomClasse() const
+auto VinEffervescent::nomClasse() const -> std::string
 {
     return "VinEffervescent";
 }
 
-VinMoelleux::VinMoelleux(std::string nom, std::string code, double prix, double degre,
-    int volumeMl, int annee, int gardeAnnees, std::string cepage, std::string appellation,
-    std::string robe, int sucreResiduel)
+VinMoelleux::VinMoelleux(const std::string &nom, const std::string &code, double prix,
+    double degre, int volumeMl, int annee, int gardeAnnees, std::string cepage,
+    std::string appellation, std::string robe, int sucreResiduel)
     : Produit(nom, code, prix), Vin(nom, code, prix, degre, volumeMl, annee, gardeAnnees,
                                     std::move(cepage), std::move(appellation), std::move(robe)),
       sucreResiduel_(sucreResiduel)
@@ -205,23 +209,23 @@ void VinMoelleux::decrire(std::ostream &os) const
     os << "  sucre        " << sucreResiduel_ << " g/L\n";
 }
 
-std::string VinMoelleux::famille() const
+auto VinMoelleux::famille() const -> std::string
 {
     return "vin moelleux";
 }
 
-std::string VinMoelleux::conseilService() const
+auto VinMoelleux::conseilService() const -> std::string
 {
     return "Verre à blanc, entre 8 et 10 °C. À " + std::to_string(sucreResiduel_)
         + " g/L de sucre résiduel, il tient le foie gras ou un fromage bleu.";
 }
 
-std::string VinMoelleux::nomClasse() const
+auto VinMoelleux::nomClasse() const -> std::string
 {
     return "VinMoelleux";
 }
 
-bool memeProduit(const Vin &vin)
+auto memeProduit(const Vin &vin) -> bool
 {
     const Produit *parBoisson = static_cast<const Boisson *>(&vin);
     const Produit *parPerissable = static_cast<const Perissable *>(&vin);

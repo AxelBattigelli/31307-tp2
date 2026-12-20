@@ -10,9 +10,14 @@
 
 #include "ArbreBinaire/ArbreBinaire.hpp"
 
+#include "Journal/Journal.hpp"
 #include "Texte/Texte.hpp"
 
+#include <cstddef>
+#include <functional>
+#include <ostream>
 #include <sstream>
+#include <string>
 
 /**
  * @file ArbreBinaire.cpp
@@ -39,7 +44,8 @@ template<typename T> typename ArbreBinaire<T>::Noeud *ArbreBinaire<T>::racine()
     return racine_.get();
 }
 
-template<typename T> const typename ArbreBinaire<T>::Noeud *ArbreBinaire<T>::racine() const
+template<typename T>
+auto ArbreBinaire<T>::racine() const -> const typename ArbreBinaire<T>::Noeud *
 {
     return racine_.get();
 }

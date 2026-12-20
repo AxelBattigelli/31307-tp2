@@ -48,16 +48,16 @@ class Produit {
     virtual ~Produit() = default;
 
     Produit(const Produit &) = delete;
-    Produit &operator=(const Produit &) = delete;
+    auto operator=(const Produit &) -> Produit & = delete;
     Produit(Produit &&) = delete;
-    Produit &operator=(Produit &&) = delete;
+    auto operator=(Produit &&) -> Produit & = delete;
 
     /** @brief Nom commercial. */
-    const std::string &nom() const;
+    [[nodiscard]] auto nom() const -> const std::string &;
     /** @brief Code interne. */
-    const std::string &code() const;
+    [[nodiscard]] auto code() const -> const std::string &;
     /** @brief Prix en dollars. */
-    double prix() const;
+    [[nodiscard]] auto prix() const -> double;
 
     /**
      * @brief Écrit la fiche complète sur un flux.
@@ -66,13 +66,13 @@ class Produit {
     virtual void decrire(std::ostream &os) const = 0;
 
     /** @brief Famille affichée, par exemple « vin tranquille ». */
-    virtual std::string famille() const = 0;
+    [[nodiscard]] virtual auto famille() const -> std::string = 0;
 
     /** @brief Conseil de service, choisi par la classe réelle. */
-    virtual std::string conseilService() const = 0;
+    [[nodiscard]] virtual auto conseilService() const -> std::string = 0;
 
     /** @brief Nom de la classe réelle, pour le menu et les contrôles. */
-    virtual std::string nomClasse() const = 0;
+    [[nodiscard]] virtual auto nomClasse() const -> std::string = 0;
 
   protected:
     std::string nom_;  /**< Nom commercial. */
@@ -101,9 +101,9 @@ class Boisson : virtual public Produit {
         const std::string &nom, const std::string &code, double prix, double degre, int volumeMl);
 
     /** @brief Degré d'alcool, en pourcentage. */
-    double degre() const;
+    [[nodiscard]] auto degre() const -> double;
     /** @brief Volume en millilitres. */
-    int volumeMl() const;
+    [[nodiscard]] auto volumeMl() const -> int;
 
   protected:
     double degre_; /**< Degré d'alcool, en pourcentage. */
@@ -130,9 +130,9 @@ class Perissable : virtual public Produit {
         const std::string &nom, const std::string &code, double prix, int annee, int gardeAnnees);
 
     /** @brief Millésime. */
-    int annee() const;
+    [[nodiscard]] auto annee() const -> int;
     /** @brief Durée de garde, en années. */
-    int gardeAnnees() const;
+    [[nodiscard]] auto gardeAnnees() const -> int;
 
     /**
      * @brief Indique si la garde est dépassée.
@@ -142,7 +142,7 @@ class Perissable : virtual public Produit {
      * L'année annee + garde est encore bonne. 1990 gardé 30 ans
      * sort de fenêtre à partir de 2021, pas dès 2020.
      */
-    bool horsGarde(int anneeCourante) const;
+    [[nodiscard]] auto horsGarde(int anneeCourante) const -> bool;
 
   protected:
     int annee_;       /**< Millésime. */
@@ -172,20 +172,20 @@ class Vin : public Boisson, public Perissable {
      * @param appellation Appellation.
      * @param robe Couleur, blanc ou rouge dans l'exemple.
      */
-    Vin(std::string nom, std::string code, double prix, double degre, int volumeMl, int annee,
-        int gardeAnnees, std::string cepage, std::string appellation, std::string robe);
+    Vin(const std::string &nom, const std::string &code, double prix, double degre, int volumeMl,
+        int annee, int gardeAnnees, std::string cepage, std::string appellation, std::string robe);
 
     void decrire(std::ostream &os) const override;
-    std::string famille() const override;
-    std::string conseilService() const override;
-    std::string nomClasse() const override;
+    [[nodiscard]] auto famille() const -> std::string override;
+    [[nodiscard]] auto conseilService() const -> std::string override;
+    [[nodiscard]] auto nomClasse() const -> std::string override;
 
     /** @brief Nom du cépage. */
-    const std::string &cepage() const;
+    [[nodiscard]] auto cepage() const -> const std::string &;
     /** @brief Appellation. */
-    const std::string &appellation() const;
+    [[nodiscard]] auto appellation() const -> const std::string &;
     /** @brief Robe. */
-    const std::string &robe() const;
+    [[nodiscard]] auto robe() const -> const std::string &;
 
   protected:
     /**
@@ -223,14 +223,14 @@ class VinEffervescent : public Vin {
      * @param pression Pression en bar.
      * @param methode Méthode d'élaboration, par exemple traditionnelle.
      */
-    VinEffervescent(std::string nom, std::string code, double prix, double degre, int volumeMl,
-        int annee, int gardeAnnees, std::string cepage, std::string appellation, std::string robe,
-        double pression, std::string methode);
+    VinEffervescent(const std::string &nom, const std::string &code, double prix, double degre,
+        int volumeMl, int annee, int gardeAnnees, std::string cepage, std::string appellation,
+        std::string robe, double pression, std::string methode);
 
     void decrire(std::ostream &os) const override;
-    std::string famille() const override;
-    std::string conseilService() const override;
-    std::string nomClasse() const override;
+    [[nodiscard]] auto famille() const -> std::string override;
+    [[nodiscard]] auto conseilService() const -> std::string override;
+    [[nodiscard]] auto nomClasse() const -> std::string override;
 
   private:
     double pression_;     /**< Pression en bar. */
@@ -257,14 +257,14 @@ class VinMoelleux : public Vin {
      * @param robe Couleur.
      * @param sucreResiduel Sucre résiduel, en grammes par litre.
      */
-    VinMoelleux(std::string nom, std::string code, double prix, double degre, int volumeMl,
-        int annee, int gardeAnnees, std::string cepage, std::string appellation, std::string robe,
-        int sucreResiduel);
+    VinMoelleux(const std::string &nom, const std::string &code, double prix, double degre,
+        int volumeMl, int annee, int gardeAnnees, std::string cepage, std::string appellation,
+        std::string robe, int sucreResiduel);
 
     void decrire(std::ostream &os) const override;
-    std::string famille() const override;
-    std::string conseilService() const override;
-    std::string nomClasse() const override;
+    [[nodiscard]] auto famille() const -> std::string override;
+    [[nodiscard]] auto conseilService() const -> std::string override;
+    [[nodiscard]] auto nomClasse() const -> std::string override;
 
   private:
     int sucreResiduel_; /**< Sucre résiduel, en grammes par litre. */
@@ -277,4 +277,4 @@ class VinMoelleux : public Vin {
  *
  * Les deux chemins Boisson et Perissable doivent viser le même Produit.
  */
-bool memeProduit(const Vin &vin);
+auto memeProduit(const Vin &vin) -> bool;

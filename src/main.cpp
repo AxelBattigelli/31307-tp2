@@ -18,7 +18,7 @@
  * @param argv Arguments de la ligne de commande.
  * @return Le code renvoyé par lancer().
  */
-int main(int argc, char **argv)
+auto main(int argc, char **argv) -> int
 {
     return lancer(argc, argv);
 }

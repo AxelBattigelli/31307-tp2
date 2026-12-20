@@ -10,7 +10,12 @@
 
 #include "ListeChainee/ListeChainee.hpp"
 
+#include "Journal/Journal.hpp"
+
+#include <cstddef>
+#include <optional>
 #include <sstream>
+#include <string>
 
 /**
  * @file ListeChainee.cpp
@@ -129,7 +134,7 @@ template<typename T> T *ListeChainee<T>::en(std::size_t index)
     return n ? &n->valeur : nullptr;
 }
 
-template<typename T> const T *ListeChainee<T>::en(std::size_t index) const
+template<typename T> auto ListeChainee<T>::en(std::size_t index) const -> const T *
 {
     const Noeud *n = noeudEn(index);
     return n ? &n->valeur : nullptr;
@@ -161,7 +166,7 @@ template<typename T> typename ListeChainee<T>::Noeud *ListeChainee<T>::noeudEn(s
 }
 
 template<typename T>
-const typename ListeChainee<T>::Noeud *ListeChainee<T>::noeudEn(std::size_t index) const
+auto ListeChainee<T>::noeudEn(std::size_t index) const -> const typename ListeChainee<T>::Noeud *
 {
     if (index >= taille_) {
         return nullptr;

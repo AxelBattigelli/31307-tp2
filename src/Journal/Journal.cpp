@@ -8,6 +8,7 @@
 #include "Journal/Journal.hpp"
 
 #include <iostream>
+#include <string>
 
 /**
  * @file Journal.cpp
@@ -19,7 +20,7 @@ void JournalPasAPas::definirActif(bool actif)
     actif_ = actif;
 }
 
-bool JournalPasAPas::actif() const
+auto JournalPasAPas::actif() const -> bool
 {
     return actif_;
 }

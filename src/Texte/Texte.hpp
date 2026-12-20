@@ -22,7 +22,7 @@
  * Les accents et les cadres Unicode comptent pour un, sinon les
  * bandeaux se décalent.
  */
-std::size_t largeurAffichee(const std::string &s);
+auto largeurAffichee(const std::string &s) -> std::size_t;
 
 /**
  * @brief Répète un morceau de texte.
@@ -30,7 +30,7 @@ std::size_t largeurAffichee(const std::string &s);
  * @param fois Nombre de répétitions.
  * @return La concaténation.
  */
-std::string repeter(const std::string &morceau, std::size_t fois);
+auto repeter(const std::string &morceau, std::size_t fois) -> std::string;
 
 /**
  * @brief Affiche un titre dans un cadre de 62 caractères.
@@ -46,7 +46,7 @@ void separateur();
  * @param s Texte saisi.
  * @return Le même texte, sans bords.
  */
-std::string sansBords(std::string s);
+auto sansBords(std::string s) -> std::string;
 
 /**
  * @brief Clé de tri et de recherche.
@@ -57,4 +57,4 @@ std::string sansBords(std::string s);
  * « Müller-Thurgau » se rangeait n'importe où. Je rabats les accents
  * courants pour que la recherche pardonne aussi une saisie sans tréma.
  */
-std::string clefDe(const std::string &s);
+auto clefDe(const std::string &s) -> std::string;

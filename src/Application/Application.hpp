@@ -18,4 +18,4 @@
  * @param argv Arguments. `--verifier` lance les contrôles sans menu.
  * @return 0 si tout s'est bien passé, 1 si une vérification a échoué.
  */
-int lancer(int argc, char **argv);
+auto lancer(int argc, char *const *argv) -> int;

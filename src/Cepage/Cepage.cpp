@@ -14,17 +14,17 @@
  * @brief Implémentation des fiches de cépage.
  */
 
-bool Cepage::aParents() const
+auto Cepage::aParents() const -> bool
 {
     return !parentGauche.empty() && !parentDroit.empty();
 }
 
-bool cepageAvant(const Cepage &a, const Cepage &b)
+auto cepageAvant(const Cepage &a, const Cepage &b) -> bool
 {
     return clefDe(a.nom) < clefDe(b.nom);
 }
 
-Cepage sondeCepage(const std::string &nom)
+auto sondeCepage(const std::string &nom) -> Cepage
 {
     Cepage sonde;
     sonde.nom = nom;

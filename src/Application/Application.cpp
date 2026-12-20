@@ -14,12 +14,13 @@
 #include "Produits/Produits.hpp"
 #include "Texte/Texte.hpp"
 
+#include <cstddef>
+#include <exception>
 #include <iostream>
 #include <memory>
 #include <string>
 #include <unistd.h>
 #include <utility>
-#include <vector>
 
 /**
  * @file Application.cpp
@@ -57,47 +58,107 @@ namespace
     // aurait fait dégénérer l'arbre de recherche en liste. Je place
     // d'abord les noms du milieu pour que l'exemple reste lisible.
     const Fiche FICHES[] = {
-        {"Madeleine royale", "blanc", "Pinot noir", "Trollinger",
-            "Parents proposés par Vouillamoz et Arnold : Pinot x Schiava grossa (Trollinger)."},
-        {"Chardonnay", "blanc", "Pinot noir", "Gouais blanc",
-            "Parenté établie par Bowers et al. (1999)."},
-        {"Pinot noir", "rouge", "", "",
+        {
+            "Madeleine royale",
+            "blanc",
+            "Pinot noir",
+            "Trollinger",
+            "Parents proposés par Vouillamoz et Arnold : Pinot x Schiava grossa (Trollinger).",
+        },
+        {
+            "Chardonnay",
+            "blanc",
+            "Pinot noir",
+            "Gouais blanc",
+            "Parenté établie par Bowers et al. (1999).",
+        },
+        {
+            "Pinot noir",
+            "rouge",
+            "",
+            "",
             "Ancêtre. Pinot gris et Pinot blanc sont des mutants, pas des croisements, donc ils "
-            "n'ont pas deux parents."},
+            "n'ont pas deux parents.",
+        },
         {"Cabernet franc", "rouge", "", "", "Parent du Cabernet Sauvignon et du Merlot."},
-        {"Gamay", "rouge", "Pinot noir", "Gouais blanc",
-            "Même couple de parents que le Chardonnay."},
-        {"Merlot", "rouge", "Cabernet franc", "Magdeleine noire des Charentes",
-            "Parenté établie par Boursiquot et al. (2009)."},
+        {
+            "Gamay",
+            "rouge",
+            "Pinot noir",
+            "Gouais blanc",
+            "Même couple de parents que le Chardonnay.",
+        },
+        {
+            "Merlot",
+            "rouge",
+            "Cabernet franc",
+            "Magdeleine noire des Charentes",
+            "Parenté établie par Boursiquot et al. (2009).",
+        },
         {"Sauvignon blanc", "blanc", "", "", "Parent du Cabernet Sauvignon."},
-        {"Aligoté", "blanc", "Pinot noir", "Gouais blanc",
-            "Même couple de parents que le Chardonnay."},
-        {"Cabernet Sauvignon", "rouge", "Cabernet franc", "Sauvignon blanc",
-            "Parenté établie par Bowers et Meredith (1997)."},
-        {"Chenin blanc", "blanc", "", "",
+        {
+            "Aligoté",
+            "blanc",
+            "Pinot noir",
+            "Gouais blanc",
+            "Même couple de parents que le Chardonnay.",
+        },
+        {
+            "Cabernet Sauvignon",
+            "rouge",
+            "Cabernet franc",
+            "Sauvignon blanc",
+            "Parenté établie par Bowers et Meredith (1997).",
+        },
+        {
+            "Chenin blanc",
+            "blanc",
+            "",
+            "",
             "Sert au Coteaux du Layon de la cave. Ses parents historiques restent trop discutés "
-            "pour être codés."},
+            "pour être codés.",
+        },
         {"Gouais blanc", "blanc", "", "", "Ancêtre de beaucoup de cépages de l'est de la France."},
-        {"Magdeleine noire des Charentes", "rouge", "", "",
+        {
+            "Magdeleine noire des Charentes",
+            "rouge",
+            "",
+            "",
             "Second parent du Merlot. Le nom ressemble à Madeleine royale, ce n'est pas le même "
-            "cépage."},
-        {"Müller-Thurgau", "blanc", "Riesling", "Madeleine royale",
-            "Parenté établie par Dettweiler, Jung, Zyprian et Töpfer (2000)."},
-        {"Riesling", "blanc", "", "",
+            "cépage.",
+        },
+        {
+            "Müller-Thurgau",
+            "blanc",
+            "Riesling",
+            "Madeleine royale",
+            "Parenté établie par Dettweiler, Jung, Zyprian et Töpfer (2000).",
+        },
+        {
+            "Riesling",
+            "blanc",
+            "",
+            "",
             "Parent du Müller-Thurgau. Le Gouais blanc en est un parent, le second reste discuté "
-            ": je ne l'invente pas."},
-        {"Trollinger", "rouge", "", "",
-            "Aussi appelé Schiava grossa. Parent de la Madeleine royale."},
+            ": je ne l'invente pas.",
+        },
+        {
+            "Trollinger",
+            "rouge",
+            "",
+            "",
+            "Aussi appelé Schiava grossa. Parent de la Madeleine royale.",
+        },
     };
 
-    int verifierStructures();
+    auto verifierStructures() -> int;
 
     /**
      * @brief Transforme une ligne de l'exemple en fiche de catalogue.
      * @param fiche Ligne constante.
      * @return Le cépage correspondant.
      */
-    Cepage depuisFiche(const Fiche &fiche)
+    auto depuisFiche(const Fiche &fiche) -> Cepage
     {
         Cepage cepage;
         cepage.nom = fiche.nom;
@@ -123,7 +184,8 @@ namespace
         {
             catalogue_.suivre(&journal_);
             catalogue_.definirAvant(cepageAvant);
-            catalogue_.definirLibelle([](const Cepage &cepage) { return cepage.nom; });
+            catalogue_.definirLibelle(
+                [](const Cepage &cepage) -> std::string { return cepage.nom; });
             cave_.suivre(&journal_);
             genealogie_.suivre(&journal_);
         }
@@ -136,7 +198,7 @@ namespace
          */
         void chargerExemple()
         {
-            SilenceJournal silence(journal_);
+            SilenceJournal const silence(journal_);
             catalogue_.effacer();
             cave_.vider();
             genealogie_.effacer();
@@ -172,7 +234,7 @@ namespace
          * @brief Boucle du menu principal.
          * @return 0 à la sortie, y compris si l'entrée se ferme.
          */
-        int boucle()
+        auto boucle() -> int
         {
             for (;;) {
                 afficherMenu();
@@ -218,7 +280,7 @@ namespace
          * @brief Lance les contrôles internes, sans menu.
          * @return 0 si tout passe, 1 sinon.
          */
-        int verifier() const
+        [[nodiscard]] auto verifier() const -> int
         {
             int echecs = verifierStructures();
             echecs += verifierDomaine();
@@ -318,7 +380,7 @@ namespace
                              "l'arbre.\n";
             }
             int numero = 1;
-            auto ecrire = [&](const Cepage &cepage) {
+            auto const ecrire = [&](const Cepage &cepage) -> void {
                 std::cout << numero << ". " << cepage.nom;
                 if (cepage.aParents()) {
                     std::cout << "  (" << cepage.parentGauche << " × " << cepage.parentDroit
@@ -357,7 +419,7 @@ namespace
          * @brief Affiche la fiche d'un cépage.
          * @param cepage Fiche trouvée dans le catalogue.
          */
-        void decrireCepage(const Cepage &cepage) const
+        static void decrireCepage(const Cepage &cepage)
         {
             std::cout << cepage.nom << " (" << cepage.couleur << ")\n";
             if (cepage.aParents()) {
@@ -397,14 +459,14 @@ namespace
                              "ajouté.\n";
                 return;
             }
-            if (cepage.aParents()) {
-                if (catalogue_.chercher(sondeCepage(cepage.parentGauche)) == nullptr
-                    || catalogue_.chercher(sondeCepage(cepage.parentDroit)) == nullptr) {
-                    std::cout << "Les deux parents doivent déjà être au catalogue, sinon la "
-                                 "généalogie casse.\n";
-                    return;
-                }
+            if ((cepage.aParents())
+                && (catalogue_.chercher(sondeCepage(cepage.parentGauche)) == nullptr
+                    || catalogue_.chercher(sondeCepage(cepage.parentDroit)) == nullptr)) {
+                std::cout << "Les deux parents doivent déjà être au catalogue, sinon la "
+                             "généalogie casse.\n";
+                return;
             }
+
             if (!lireLigne("Note (facultative) : ", cepage.note)) {
                 return;
             }
@@ -513,7 +575,8 @@ namespace
         void afficherGenealogie() const
         {
             std::cout << "\nForme\n";
-            genealogie_.afficher(std::cout, [](const std::string &nom) { return nom; });
+            genealogie_.afficher(
+                std::cout, [](const std::string &nom) -> std::string { return nom; });
             if (genealogie_.vide()) {
                 return;
             }
@@ -535,7 +598,7 @@ namespace
         {
             std::cout << titre << " : ";
             bool premier = true;
-            auto ecrire = [&](const std::string &nom) {
+            auto const ecrire = [&](const std::string &nom) -> void {
                 if (!premier) {
                     std::cout << ", ";
                 }
@@ -597,7 +660,7 @@ namespace
             }
             std::cout << "\n";
             cave_.pourChaque([](std::size_t index, const std::shared_ptr<Produit> &vin,
-                                 const void *noeud, const void *suivant) {
+                                 const void *noeud, const void *suivant) -> void {
                 std::cout << index << "  " << vin->nom() << "  [" << vin->nomClasse() << "]\n";
                 std::cout << "    chaînon " << noeud << "  suivant -> ";
                 if (suivant == nullptr) {
@@ -770,15 +833,15 @@ namespace
                 if (tenu == nullptr) {
                     break;
                 }
-                std::weak_ptr<Produit> verre = *tenu;
+                std::weak_ptr<Produit> const verre = *tenu;
                 std::cout << "\n";
                 separateur();
-                if (auto vivant = verre.lock()) {
+                if (auto const vivant = verre.lock()) {
                     servir(*vivant, i + 1, total);
                 } else {
                     std::cout << "Le verre " << (i + 1) << " ne pointe plus vers une bouteille.\n";
                 }
-                if (isatty(STDIN_FILENO) && i + 1 < total) {
+                if ((isatty(STDIN_FILENO) != 0) && i + 1 < total) {
                     std::string suite;
                     if (!lireLigne("Entrée pour le verre suivant, q pour quitter : ", suite)) {
                         return;
@@ -796,7 +859,7 @@ namespace
          * @param numero Rang du verre, à partir de 1.
          * @param total Nombre de verres de la volée.
          */
-        void servir(const Produit &produit, int numero, int total) const
+        static void servir(const Produit &produit, int numero, int total)
         {
             std::cout << "Verre " << numero << " sur " << total << "\n";
             std::cout << "Classe   " << produit.nomClasse() << "\n";
@@ -816,7 +879,7 @@ namespace
          * @brief Demande confirmation avant d'effacer le catalogue et la cave.
          * @return Vrai si le rechargement peut avoir lieu.
          */
-        bool confirmerRechargement()
+        auto confirmerRechargement() -> bool
         {
             if (catalogue_.vide() && cave_.vide()) {
                 return true;
@@ -833,11 +896,11 @@ namespace
          * @brief Produit le prochain code, DC-01 puis DC-02, etc.
          * @return Le code attribué.
          */
-        std::string codeSuivant()
+        auto codeSuivant() -> std::string
         {
             std::string code = "DC-";
             if (prochainCode_ < 10) {
-                code += "0";
+                code += '0';
             }
             code += std::to_string(prochainCode_);
             ++prochainCode_;
@@ -848,10 +911,10 @@ namespace
          * @brief Contrôle l'exemple chargé : tailles, parents, tri, garde, losange.
          * @return Le nombre d'échecs.
          */
-        int verifierDomaine() const
+        [[nodiscard]] static auto verifierDomaine() -> int
         {
             int echecs = 0;
-            auto check = [&](bool ok, const char *message) {
+            auto check = [&](bool ok, const char *message) -> void {
                 if (!ok) {
                     std::cerr << "Échec : " << message << "\n";
                     ++echecs;
@@ -861,7 +924,7 @@ namespace
             // verifier() est const, le chargement de démo se fait sur une copie locale.
             Domaine essai;
             {
-                SilenceJournal silence(essai.journal_);
+                SilenceJournal const silence(essai.journal_);
                 essai.chargerExemple();
             }
             check(essai.catalogue_.taille() == 15, "15 cépages dans l'exemple");
@@ -877,7 +940,7 @@ namespace
 
             std::string precedent;
             bool trie = true;
-            essai.catalogue_.parcoursInfixe([&](const Cepage &cepage) {
+            essai.catalogue_.parcoursInfixe([&](const Cepage &cepage) -> void {
                 if (!precedent.empty() && clefDe(cepage.nom) < clefDe(precedent)) {
                     trie = false;
                 }
@@ -890,7 +953,7 @@ namespace
             bool vuMoi = false;
             bool gardeDepassee = false;
             essai.cave_.pourChaque([&](std::size_t, const std::shared_ptr<Produit> &vin,
-                                       const void *, const void *) {
+                                       const void *, const void *) -> void {
                 if (vin->nomClasse() == "Vin") {
                     vuVin = true;
                 } else if (vin->nomClasse() == "VinEffervescent") {
@@ -898,11 +961,11 @@ namespace
                 } else if (vin->nomClasse() == "VinMoelleux") {
                     vuMoi = true;
                 }
-                if (const auto *peri = dynamic_cast<const Perissable *>(vin.get())) {
-                    if (peri->horsGarde(ANNEE)) {
-                        gardeDepassee = true;
-                    }
+                if (const auto *peri = dynamic_cast<const Perissable *>(vin.get());
+                    peri && (peri->horsGarde(ANNEE))) {
+                    gardeDepassee = true;
                 }
+
                 check(memeProduit(dynamic_cast<const Vin &>(*vin)), "un seul sous-objet Produit");
             });
             check(vuVin && vuEff && vuMoi, "les trois classes sont dans la cave");
@@ -931,14 +994,14 @@ namespace
          * @param sortie Ligne lue.
          * @return Faux si l'entrée se ferme.
          */
-        bool lireLigne(const std::string &invite, std::string &sortie) const
+        static auto lireLigne(const std::string &invite, std::string &sortie) -> bool
         {
             std::cout << invite << std::flush;
             if (!std::getline(std::cin, sortie)) {
                 return false;
             }
             sortie = sansBords(sortie);
-            if (!isatty(STDIN_FILENO)) {
+            if (isatty(STDIN_FILENO) == 0) {
                 std::cout << sortie << "\n";
             }
             return true;
@@ -950,7 +1013,7 @@ namespace
          * @param sortie Ligne lue.
          * @return Faux si l'entrée se ferme.
          */
-        bool lireObligatoire(const std::string &invite, std::string &sortie) const
+        auto lireObligatoire(const std::string &invite, std::string &sortie) const -> bool
         {
             for (;;) {
                 if (!lireLigne(invite, sortie)) {
@@ -968,7 +1031,7 @@ namespace
          * @param choix Entier lu.
          * @return Faux si l'entrée se ferme.
          */
-        bool lireChoix(int &choix) const
+        auto lireChoix(int &choix) const -> bool
         {
             for (;;) {
                 std::string ligne;
@@ -995,7 +1058,8 @@ namespace
          * @param valeur Entier lu.
          * @return Faux si l'entrée se ferme.
          */
-        bool lireEntierBorne(const std::string &invite, int min, int max, int &valeur) const
+        auto lireEntierBorne(const std::string &invite, int min, int max, int &valeur) const
+            -> bool
         {
             for (;;) {
                 std::string ligne;
@@ -1022,8 +1086,8 @@ namespace
          * @param valeur Nombre lu.
          * @return Faux si l'entrée se ferme.
          */
-        bool lireDoubleBorne(
-            const std::string &invite, double min, double max, double &valeur) const
+        auto lireDoubleBorne(
+            const std::string &invite, double min, double max, double &valeur) const -> bool
         {
             for (;;) {
                 std::string ligne;
@@ -1053,7 +1117,7 @@ namespace
          * @param index Index lu, ou la taille actuelle si la ligne est vide.
          * @return Faux si l'entrée se ferme.
          */
-        bool lireIndexOuFin(const std::string &invite, int &index) const
+        auto lireIndexOuFin(const std::string &invite, int &index) const -> bool
         {
             const int max = static_cast<int>(cave_.taille());
             for (;;) {
@@ -1086,7 +1150,7 @@ namespace
     void joindre(std::string &texte, const std::string &morceau)
     {
         if (!texte.empty()) {
-            texte += " ";
+            texte += ' ';
         }
         texte += morceau;
     }
@@ -1095,10 +1159,10 @@ namespace
      * @brief Contrôle la liste, l'arbre de recherche, l'héritage et le weak_ptr.
      * @return Le nombre d'échecs.
      */
-    int verifierStructures()
+    auto verifierStructures() -> int
     {
         int echecs = 0;
-        auto check = [&](bool ok, const char *message) {
+        auto const check = [&](bool ok, const char *message) -> void {
             if (!ok) {
                 std::cerr << "Échec : " << message << "\n";
                 ++echecs;
@@ -1106,8 +1170,9 @@ namespace
         };
 
         ArbreRecherche<std::string> arbre;
-        arbre.definirAvant([](const std::string &a, const std::string &b) { return a < b; });
-        arbre.definirLibelle([](const std::string &nom) { return nom; });
+        arbre.definirAvant(
+            [](const std::string &a, const std::string &b) -> bool { return a < b; });
+        arbre.definirLibelle([](const std::string &nom) -> std::string { return nom; });
         for (const char *nom : {"M", "D", "T", "B", "F", "R", "Z"}) {
             check(arbre.inserer(nom), "insertion dans l'arbre de test");
         }
@@ -1115,7 +1180,7 @@ namespace
         check(arbre.taille() == 7, "taille 7");
 
         std::string infixe;
-        arbre.parcoursInfixe([&](const std::string &nom) { infixe += nom; });
+        arbre.parcoursInfixe([&](const std::string &nom) -> void { infixe += nom; });
         check(infixe == "BDFMRTZ", "infixe trié");
 
         check(arbre.retirer("B"), "retrait d'une feuille");
@@ -1123,37 +1188,39 @@ namespace
 
         check(arbre.retirer("M"), "retrait d'un nœud à deux fils");
         std::string apres;
-        arbre.parcoursPrefixe([&](const std::string &nom) { joindre(apres, nom); });
+        arbre.parcoursPrefixe([&](const std::string &nom) -> void { joindre(apres, nom); });
         check(apres == "R D F T Z", "le successeur infixe a pris la place de la racine");
         check(arbre.taille() == 5, "taille après deux retraits");
 
         ArbreRecherche<std::string> unFils;
-        unFils.definirAvant([](const std::string &a, const std::string &b) { return a < b; });
-        unFils.definirLibelle([](const std::string &nom) { return nom; });
+        unFils.definirAvant(
+            [](const std::string &a, const std::string &b) -> bool { return a < b; });
+        unFils.definirLibelle([](const std::string &nom) -> std::string { return nom; });
         for (const char *nom : {"B", "A", "C", "D"}) {
             unFils.inserer(nom);
         }
         check(unFils.retirer("C"), "retrait d'un nœud à un fils");
         std::string prefixe;
-        unFils.parcoursPrefixe([&](const std::string &nom) { joindre(prefixe, nom); });
+        unFils.parcoursPrefixe([&](const std::string &nom) -> void { joindre(prefixe, nom); });
         check(prefixe == "B A D", "le fils unique a remonté");
 
         ListeChainee<int> liste;
         check(liste.inserer(0, 10), "insertion en tête");
         check(liste.inserer(1, 30), "insertion en fin");
         check(liste.inserer(1, 20), "insertion au milieu");
-        check(liste.taille() == 3 && liste.en(0) && *liste.en(0) == 10 && *liste.en(1) == 20
-                && *liste.en(2) == 30,
+        check(liste.taille() == 3 && (liste.en(0) != nullptr) && *liste.en(0) == 10
+                && *liste.en(1) == 20 && *liste.en(2) == 30,
             "ordre 10, 20, 30");
         auto retire = liste.retirer(0);
-        check(retire && *retire == 10 && liste.en(0) && *liste.en(0) == 20, "retrait de la tête");
+        check(retire && *retire == 10 && (liste.en(0) != nullptr) && *liste.en(0) == 20,
+            "retrait de la tête");
         check(!liste.inserer(9, 1), "index trop grand refusé");
 
-        auto sec = std::make_shared<Vin>(
+        auto const sec = std::make_shared<Vin>(
             "Essai", "T-1", 10, 12, 750, 2020, 10, "Chardonnay", "Essai", "blanc");
         auto bulles = std::make_shared<VinEffervescent>("Bulles", "T-2", 10, 12, 750, 2020, 10,
             "Chardonnay", "Essai", "blanc", 6, "traditionnelle");
-        auto doux = std::make_shared<VinMoelleux>(
+        auto const doux = std::make_shared<VinMoelleux>(
             "Doux", "T-3", 10, 12, 750, 1990, 30, "Chenin blanc", "Essai", "blanc", 80);
         const Produit &commeProduit = *bulles;
         check(commeProduit.nomClasse() == "VinEffervescent", "polymorphisme sur Produit&");
@@ -1163,7 +1230,7 @@ namespace
         check(memeProduit(*sec) && memeProduit(*bulles) && memeProduit(*doux), "héritage virtuel");
         check(!sec->horsGarde(ANNEE) && doux->horsGarde(ANNEE), "fenêtre de garde");
 
-        std::weak_ptr<Produit> faible = bulles;
+        std::weak_ptr<Produit> const faible = bulles;
         check(!faible.expired(), "weak_ptr encore valide");
         bulles.reset();
         check(faible.expired(), "weak_ptr expiré quand le shared_ptr lâche l'objet");
@@ -1178,7 +1245,7 @@ namespace
  * @param argv Arguments. `--verifier` lance les contrôles sans menu.
  * @return 0 si tout s'est bien passé, 1 si une vérification a échoué.
  */
-int lancer(int argc, char **argv)
+auto lancer(int argc, char *const *argv) -> int
 {
     bool verifier = false;
     for (int i = 1; i < argc; ++i) {
@@ -1188,7 +1255,7 @@ int lancer(int argc, char **argv)
     }
 
     if (verifier) {
-        Domaine domaine;
+        Domaine const domaine;
         return domaine.verifier();
     }
 

@@ -34,7 +34,7 @@ struct Cepage {
      * @brief Indique si les deux parents sont renseignés.
      * @return Vrai si parentGauche et parentDroit ne sont pas vides.
      */
-    bool aParents() const;
+    [[nodiscard]] auto aParents() const -> bool;
 };
 
 /**
@@ -43,11 +43,11 @@ struct Cepage {
  * @param b Second cépage.
  * @return Vrai si le nom de a se classe avant celui de b.
  */
-bool cepageAvant(const Cepage &a, const Cepage &b);
+auto cepageAvant(const Cepage &a, const Cepage &b) -> bool;
 
 /**
  * @brief Fiche minimale pour chercher un nom dans l'arbre.
  * @param nom Nom cherché. Les autres champs restent vides.
  * @return Une fiche dont seul le nom est rempli.
  */
-Cepage sondeCepage(const std::string &nom);
+auto sondeCepage(const std::string &nom) -> Cepage;

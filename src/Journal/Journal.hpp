@@ -34,7 +34,7 @@ class JournalPasAPas {
      * @brief Indique si le journal écrit.
      * @return Vrai si les pas sont affichés.
      */
-    bool actif() const;
+    [[nodiscard]] auto actif() const -> bool;
 
     /** @brief Inverse l'état ouvert / fermé. */
     void basculer();
@@ -76,7 +76,7 @@ class SilenceJournal {
     ~SilenceJournal();
 
     SilenceJournal(const SilenceJournal &) = delete;
-    SilenceJournal &operator=(const SilenceJournal &) = delete;
+    auto operator=(const SilenceJournal &) -> SilenceJournal & = delete;
 
   private:
     JournalPasAPas &journal_; /**< Journal gardé. */

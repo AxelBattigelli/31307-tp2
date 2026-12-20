@@ -45,9 +45,9 @@ template<typename T> class ListeChainee {
   public:
     ListeChainee() = default;
     ListeChainee(const ListeChainee &) = delete;
-    ListeChainee &operator=(const ListeChainee &) = delete;
+    auto operator=(const ListeChainee &) -> ListeChainee & = delete;
     ListeChainee(ListeChainee &&) noexcept = default;
-    ListeChainee &operator=(ListeChainee &&) noexcept = default;
+    auto operator=(ListeChainee &&) noexcept -> ListeChainee & = default;
     ~ListeChainee() = default;
 
     /**
@@ -60,13 +60,13 @@ template<typename T> class ListeChainee {
      * @brief Indique si la liste n'a aucun chaînon.
      * @return Vrai s'il n'y a pas de tête.
      */
-    bool vide() const;
+    [[nodiscard]] bool vide() const;
 
     /**
      * @brief Compte les chaînons.
      * @return Le nombre de chaînons.
      */
-    std::size_t taille() const;
+    [[nodiscard]] std::size_t taille() const;
 
     /** @brief Lâche la tête. Le reste de la chaîne part avec elle. */
     void vider();
@@ -110,7 +110,7 @@ template<typename T> class ListeChainee {
      * @param index Position, 0 pour la tête.
      * @return Pointeur vers la valeur, ou nullptr si l'index est hors de la liste.
      */
-    const T *en(std::size_t index) const;
+    [[nodiscard]] auto en(std::size_t index) const -> const T *;
 
     /**
      * @brief Parcourt la liste de la tête vers la fin.
@@ -121,7 +121,7 @@ template<typename T> class ListeChainee {
 
   private:
     Noeud *noeudEn(std::size_t index);
-    const Noeud *noeudEn(std::size_t index) const;
+    [[nodiscard]] auto noeudEn(std::size_t index) const -> const Noeud *;
 
     void dire(const std::string &message);
     static std::string adresse(const void *p);

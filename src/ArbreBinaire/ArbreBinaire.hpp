@@ -52,9 +52,9 @@ template<typename T> class ArbreBinaire {
 
     ArbreBinaire() = default;
     ArbreBinaire(const ArbreBinaire &) = delete;
-    ArbreBinaire &operator=(const ArbreBinaire &) = delete;
+    auto operator=(const ArbreBinaire &) -> ArbreBinaire & = delete;
     ArbreBinaire(ArbreBinaire &&) noexcept = default;
-    ArbreBinaire &operator=(ArbreBinaire &&) noexcept = default;
+    auto operator=(ArbreBinaire &&) noexcept -> ArbreBinaire & = default;
     ~ArbreBinaire() = default;
 
     /**
@@ -67,7 +67,7 @@ template<typename T> class ArbreBinaire {
      * @brief Indique si l'arbre n'a pas de racine.
      * @return Vrai si l'arbre est vide.
      */
-    bool vide() const;
+    [[nodiscard]] bool vide() const;
 
     /**
      * @brief Racine, pour attacher les parents à la main.
@@ -79,7 +79,7 @@ template<typename T> class ArbreBinaire {
      * @brief Racine en lecture seule.
      * @return La racine, ou nullptr si l'arbre est vide.
      */
-    const Noeud *racine() const;
+    [[nodiscard]] auto racine() const -> const Noeud *;
 
     /**
      * @brief Crée un nœud isolé.
@@ -122,13 +122,13 @@ template<typename T> class ArbreBinaire {
      * @brief Compte les nœuds.
      * @return Le nombre de nœuds, 0 si l'arbre est vide.
      */
-    int taille() const;
+    [[nodiscard]] int taille() const;
 
     /**
      * @brief Hauteur de l'arbre.
      * @return 0 si l'arbre est vide, 1 pour une racine seule.
      */
-    int hauteur() const;
+    [[nodiscard]] int hauteur() const;
 
     /**
      * @brief Dessine l'arbre, G et D marquant le côté.
@@ -183,9 +183,9 @@ template<typename T> class ArbreRecherche {
   public:
     ArbreRecherche() = default;
     ArbreRecherche(const ArbreRecherche &) = delete;
-    ArbreRecherche &operator=(const ArbreRecherche &) = delete;
+    auto operator=(const ArbreRecherche &) -> ArbreRecherche & = delete;
     ArbreRecherche(ArbreRecherche &&) noexcept = default;
-    ArbreRecherche &operator=(ArbreRecherche &&) noexcept = default;
+    auto operator=(ArbreRecherche &&) noexcept -> ArbreRecherche & = default;
     ~ArbreRecherche() = default;
 
     /**
@@ -210,19 +210,19 @@ template<typename T> class ArbreRecherche {
      * @brief Indique si l'arbre n'a pas de racine.
      * @return Vrai si l'arbre est vide.
      */
-    bool vide() const;
+    [[nodiscard]] bool vide() const;
 
     /**
      * @brief Compte les nœuds.
      * @return Le nombre de nœuds, 0 si l'arbre est vide.
      */
-    int taille() const;
+    [[nodiscard]] int taille() const;
 
     /**
      * @brief Hauteur de l'arbre.
      * @return 0 si l'arbre est vide, 1 pour une racine seule.
      */
-    int hauteur() const;
+    [[nodiscard]] int hauteur() const;
 
     /**
      * @brief Insère une valeur en descendant à gauche ou à droite.
@@ -236,7 +236,7 @@ template<typename T> class ArbreRecherche {
      * @param cible Valeur cherchée. Pour un Cepage, seul le nom compte.
      * @return Pointeur vers la valeur stockée, ou nullptr.
      */
-    const T *chercher(const T &cible) const;
+    auto chercher(const T &cible) const -> const T *;
 
     /**
      * @brief Retire une valeur.
