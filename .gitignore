@@ -1,0 +1,7 @@
+build/
+docs/html/
+docs/latex/
+.cache/
+.vscode/
+.idea/
+.DS_Store
