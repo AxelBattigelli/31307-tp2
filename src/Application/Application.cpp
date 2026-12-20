@@ -14,6 +14,7 @@
 #include "Produits/Produits.hpp"
 #include "Texte/Texte.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdio>
 #include <exception>
@@ -76,7 +77,7 @@ namespace
     // L'ordre d'insertion n'est pas alphabétique. Insérer déjà trié
     // aurait fait dégénérer l'arbre de recherche en liste. Je place
     // d'abord les noms du milieu pour que l'exemple reste lisible.
-    const Fiche FICHES[] = {
+    const std::array<Fiche, 15> FICHES = {{
         {
             "Madeleine royale",
             "blanc",
@@ -168,7 +169,7 @@ namespace
             "",
             "Aussi appelé Schiava grossa. Parent de la Madeleine royale.",
         },
-    };
+    }};
 
     auto verifierStructures() -> int;
 
