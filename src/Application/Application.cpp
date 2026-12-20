@@ -15,12 +15,18 @@
 #include "Texte/Texte.hpp"
 
 #include <cstddef>
+#include <cstdio>
 #include <exception>
 #include <iostream>
 #include <memory>
 #include <string>
-#include <unistd.h>
 #include <utility>
+
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
 
 /**
  * @file Application.cpp
@@ -41,6 +47,19 @@ namespace
 {
 
     const int ANNEE = 2026; /**< Année de référence pour la garde. */
+
+    /**
+     * @brief Indique si l'entrée standard est un terminal.
+     * @return Vrai si la saisie vient d'un terminal.
+     */
+    auto entreeInteractive() -> bool
+    {
+#ifdef _WIN32
+        return _isatty(_fileno(stdin)) != 0;
+#else
+        return isatty(STDIN_FILENO) != 0;
+#endif
+    }
 
     /**
      * @struct Fiche
@@ -841,7 +860,7 @@ namespace
                 } else {
                     std::cout << "Le verre " << (i + 1) << " ne pointe plus vers une bouteille.\n";
                 }
-                if ((isatty(STDIN_FILENO) != 0) && i + 1 < total) {
+                if (entreeInteractive() && i + 1 < total) {
                     std::string suite;
                     if (!lireLigne("Entrée pour le verre suivant, q pour quitter : ", suite)) {
                         return;
@@ -1001,7 +1020,7 @@ namespace
                 return false;
             }
             sortie = sansBords(sortie);
-            if (isatty(STDIN_FILENO) == 0) {
+            if (!entreeInteractive()) {
                 std::cout << sortie << "\n";
             }
             return true;

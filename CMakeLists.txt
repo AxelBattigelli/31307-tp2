@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(domaine
+project(TP2
     VERSION 1.0
     LANGUAGES CXX
     DESCRIPTION "Domaine des Deux Ceps, examen INF31307"
