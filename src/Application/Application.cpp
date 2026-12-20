@@ -22,6 +22,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #ifdef _WIN32
     #include <io.h>
@@ -572,27 +573,38 @@ namespace
         }
 
         /**
-         * @brief Attache les deux parents, puis recommence sur chaque parent.
+         * @brief Attache les deux parents, puis continue sur chaque parent.
          * @param noeud Nœud dont on cherche la fiche.
          * @param reste Profondeur encore autorisée. 0 arrête la descente.
+         *
+         * La descente est une pile explicite : gauche d'abord, puis droite,
+         * comme l'ancien parcours récursif.
          */
         void completer(ArbreBinaire<std::string>::Noeud &noeud, int reste)
         {
-            const Cepage *cepage = _catalogue.chercher(sondeCepage(noeud.valeur));
-            if (cepage == nullptr) {
-                _journal.pas("« " + noeud.valeur + " » n'a pas de fiche : feuille.");
-                return;
+            std::vector<std::pair<ArbreBinaire<std::string>::Noeud *, int>> pile;
+            pile.emplace_back(&noeud, reste);
+            while (!pile.empty()) {
+                ArbreBinaire<std::string>::Noeud *courant = pile.back().first;
+                const int profondeur = pile.back().second;
+                pile.pop_back();
+
+                const Cepage *cepage = _catalogue.chercher(sondeCepage(courant->valeur()));
+                if (cepage == nullptr) {
+                    _journal.pas("« " + courant->valeur() + " » n'a pas de fiche : feuille.");
+                    continue;
+                }
+                if (!cepage->aParents() || profondeur == 0) {
+                    _journal.pas("« " + cepage->nom() + " » est une feuille.");
+                    continue;
+                }
+                _journal.pas("« " + cepage->nom() + " » reçoit deux fils : G "
+                    + cepage->parentGauche() + ", D " + cepage->parentDroit() + ".");
+                courant->definirGauche(ArbreBinaire<std::string>::creer(cepage->parentGauche()));
+                courant->definirDroite(ArbreBinaire<std::string>::creer(cepage->parentDroit()));
+                pile.emplace_back(courant->droite(), profondeur - 1);
+                pile.emplace_back(courant->gauche(), profondeur - 1);
             }
-            if (!cepage->aParents() || reste == 0) {
-                _journal.pas("« " + cepage->nom() + " » est une feuille.");
-                return;
-            }
-            _journal.pas("« " + cepage->nom() + " » reçoit deux fils : G " + cepage->parentGauche()
-                + ", D " + cepage->parentDroit() + ".");
-            noeud.gauche = ArbreBinaire<std::string>::creer(cepage->parentGauche());
-            noeud.droite = ArbreBinaire<std::string>::creer(cepage->parentDroit());
-            completer(*noeud.gauche, reste - 1);
-            completer(*noeud.droite, reste - 1);
         }
 
         /** @brief Affiche la forme, la taille, la hauteur et les trois parcours. */
